@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import ProductArchitectureStrip from '../../components/ProductArchitectureStrip.astro';
 
 const metrics = [
   { label: "Core Philosophy", value: "Fail-Closed By Design", detail: "Binds only verifiable C-compatible types; rejects ambiguous ABI constructs with explicit reasons" },
@@ -355,6 +356,8 @@ const verificationStages = [
       </div>
     </div>
   </section>
+
+  <ProductArchitectureStrip nodeId="abigen-desktop" />
 </Layout>
 
 <style>

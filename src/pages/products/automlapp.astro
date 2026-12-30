@@ -1,6 +1,7 @@
 ---
 // src/pages/products/automlapp.astro
 import Layout from '../../layouts/Layout.astro';
+import ProductArchitectureStrip from '../../components/ProductArchitectureStrip.astro';
 
 const capabilities = [
   { icon: "🎨", title: "Canvas editor", tagline: "Composable Windows workspace", desc: "A bundle-based canvas host provides visual editing, typed connections, property inspection, and saved canvas documents.", color: "#38bdf8" },
@@ -360,6 +361,8 @@ const domains = [
       </div>
     </div>
   </section>
+
+  <ProductArchitectureStrip nodeId="automl-app" />
 </Layout>
 
 <style>

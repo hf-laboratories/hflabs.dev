@@ -1,121 +1,271 @@
 [
   {
-    "id": "cognition",
-    "name": "Cognition & Swarm Intelligence",
-    "icon": "🚀",
-    "badge": "Vector & Swarm Engines",
-    "tagline": "In-memory graph retrieval, SIMD vector search, and multi-algorithm swarm optimization.",
+    "id": "local-llm-reasoning",
+    "stackNumber": "01",
+    "overlayIndex": 0,
+    "name": "Local LLM, Reasoning & Knowledge",
+    "icon": "01",
+    "badge": "GraphRAG · L0LLM · Horizon",
+    "tagline": "In-memory graph retrieval, local Level Zero LLM execution, symbolic grounding, and edge feasibility modeling.",
     "color": "#38bdf8",
     "projects": [
       {
-        "name": "Hypertensor GraphRAG",
-        "description": "In-memory graph and vector retrieval, SIMD search, and agent integration. Retrieval quality and end-to-end production readiness remain under active evaluation.",
+        "name": "HypertensorGraphRAG",
+        "description": "Retrieves and reasons over graphs across desktop (HFLabs.GraphRAG.App), REST (HFLabs.GraphRAG.Server), and agent (MCPHost) interfaces with multi-hop and BESS reasoning.",
         "path": "src/HFLabs/Products/HypertensorGraphRAG",
-        "status": "Active Development"
+        "status": "GraphRAG · MCP",
+        "capabilities": "Graph retrieval · Multi-hop & BESS reasoning · Desktop HUD · MCP serving",
+        "integrations": "HFLabs.GraphRAG · GraphRAG.Core · ML.LLM.GraphRag · CanvasBundles/GraphRag",
+        "productUrl": "/products/ht-graphrag"
       },
       {
-        "name": "HyperSwarm Optimization Suite",
-        "description": "Swarm optimization framework covering core, hybrid, advanced and multi-objective algorithms. It has Director-managed subswarm ensembles, convergence and diversity monitoring, Pareto-sorting threshold tuning, and a desktop visualizer.",
-        "path": "src/HFLabs/Products/HyperSwarmOptimizationSuite",
-        "status": "Active Development"
+        "name": "L0Llm",
+        "description": "Executes local language models on Intel Level Zero devices with prompt prefill, token generation, speculative decoding, HTTP serving, and matrix benchmarking.",
+        "path": "src/HFLabs/Products/L0Llm",
+        "status": "Level Zero",
+        "capabilities": "Prompt prefill · Token generation · Speculative decoding · HTTP serving",
+        "integrations": "LevelZero.NET · ML.LLM.LevelZero · Native kernels · benchmarks/run_matrix.py",
+        "productUrl": "/products/l0llm"
       },
       {
-        "name": "SwarmDev",
-        "description": "Coding and research orchestration combining a turn engine, Host, Director, repository analysis, scoped changes, and inquiry components. Integration and production QA remain in progress.",
-        "path": "src/HFLabs/Products/SwarmDev",
-        "status": "Private Development"
+        "name": "L0Llm.Assimilant",
+        "description": "Prepares grounded requests and routes unresolved prompts to L0Llm, combining HFLabs.Horizon expansion, GraphRAG retrieval, and symbolic resolution.",
+        "path": "src/HFLabs/Products/L0Llm.Assimilant",
+        "status": "Grounding Proxy",
+        "capabilities": "Horizon expansion · Evidence grounding · Symbolic resolution · HTTP proxying",
+        "integrations": "HFLabs.Horizon · GraphRAG retrieval · L0Llm HTTP serving (run_assimilant.py)",
+        "productUrl": "/products/l0llm-assimilant"
       },
       {
-        "name": "SwarmBench",
-        "description": "Benchmarking, characterization, elimination tournaments and real-time visualization HUD running 34 optimization algorithms against 110 test functions with HyperCache config reuse and self-validating LaTeX/JSON profiles.",
-        "path": "src/HFLabs/Products/SwarmBench",
-        "status": "Active Development"
+        "name": "L0Llm.EdgeFeasibility",
+        "description": "Evaluates local inference options for edge hardware including quantization export, LoRA training, vocabulary trimming, memory scaling, and bandwidth modeling.",
+        "path": "src/HFLabs/Products/L0Llm.EdgeFeasibility",
+        "status": "Edge Analysis",
+        "capabilities": "Feasibility analysis · Memory scaling · Bandwidth modeling · Kernel contracts",
+        "integrations": "smoothquant_export.py · train_lora_3b.py · trim_vocab.py",
+        "productUrl": "/products/l0llm-edge-feasibility"
       },
       {
-        "name": "Interactive PNN Decision Matrix",
-        "description": "Interactive diagram and browser-based visualization tool for probabilistic neural network decision matrices. Live on GitHub Pages.",
-        "path": "https://github.com/hf-laboratories/Interactive-Probabilistic-Neural-Network-Decision-Matrix",
-        "status": "Live Web App"
+        "name": "L0Llm.Setup",
+        "description": "Guides installation and configuration of the local L0LLM runtime across Level Zero devices and GraphRAG pipelines.",
+        "path": "src/HFLabs/Products/L0Llm.Setup",
+        "status": "Setup",
+        "capabilities": "Runtime setup · Device configuration",
+        "integrations": "L0Llm · ML.LLM.GraphRag",
+        "productUrl": "/products/l0llm-setup"
+      },
+      {
+        "name": "HorizonDemonstrator",
+        "description": "Standalone demonstrator showcasing example execution and reasoning workflows on top of the HFLabs.Horizon reasoning library.",
+        "path": "src/HFLabs/Products/HorizonDemonstrator",
+        "status": "Demonstrator",
+        "capabilities": "Example execution · Reasoning demonstration",
+        "integrations": "HFLabs.Horizon",
+        "productUrl": "/products/horizon-demonstrator"
       }
     ]
   },
   {
-    "id": "acceleration",
-    "name": "Machine Learning & Acceleration",
-    "icon": "🧠",
-    "badge": "ML & Inference Engines",
-    "tagline": "Agentic AI building blocks, zero-allocation LLM runners, and IPU-offloaded query engines.",
+    "id": "optimization-automl",
+    "stackNumber": "02",
+    "overlayIndex": 1,
+    "name": "Optimization, AutoML & Benchmarking",
+    "icon": "02",
+    "badge": "Swarm · Canvas · Benchmarks",
+    "tagline": "Swarm metaheuristic training and CEC benchmarks, visual node-canvas ML workflows, and neural state streaming benchmarks.",
     "color": "#06b6d4",
     "projects": [
       {
-        "name": "ML.Agentic (v1.0.0)",
-        "description": "21 zero-dependency multi-agent architectural building blocks, MCP (Model Context Protocol), A2A (Agent2Agent), and JSON-RPC 2.0 for .NET 10 with sub-millisecond execution and 0 external dependencies.",
-        "path": "https://github.com/hf-laboratories/ML.Agentic",
-        "status": "Production (v1.0.0)"
+        "name": "HyperSwarmOptimizationSuite",
+        "description": "Runs, trains, and compares swarm optimizers on benchmark suites including CEC tracks, with Director validation, run visualization, and HyperCache export.",
+        "path": "src/HFLabs/Products/HyperSwarmOptimizationSuite",
+        "status": "Swarm Suite",
+        "capabilities": "Swarm training · CEC benchmarking · Run visualization · HyperCache export",
+        "integrations": "HFLabs.SwarmIntelligence · BenchmarkRunner · DirectorValidationHarness",
+        "productUrl": "/products/hyperswarm"
       },
       {
-        "name": "l0llm (v2.0.0)",
-        "description": "Ultra-fast, zero-allocation native LLM runner and OpenAI-compatible REST server in pure C# for Intel GPUs. Benchmarked at 41.3 tok/s on Iris Xe with zero GC allocations.",
-        "path": "https://github.com/hf-laboratories/l0llm",
-        "status": "Production (v2.0.0)"
+        "name": "AutoMLApp",
+        "description": "Visual node-canvas workspace for designing tabular and swarm ML workflows, configuring pipelines, and evaluating models.",
+        "path": "src/HFLabs/Products/AutoMLApp",
+        "status": "Canvas App",
+        "capabilities": "Canvas editing · Pipeline configuration · Model evaluation",
+        "integrations": "CanvasCore · CanvasExtensibility · CanvasWinForms · TabularAutoML",
+        "productUrl": "/products/automlapp"
       },
       {
-        "name": "HFLabs Machine Learning Suite",
-        "description": "Spiking neural networks, contextual and intergraph inference, and knowledge-graph embeddings (KGE). Hyperparameter optimization (Bayesian, Hyperband, BOHB, ASHA-BOHB, TuRBO) and graph-constrained beam decoding.",
-        "path": "src/HFLabs/Libraries/ML",
-        "status": "Active Development"
-      },
-      {
-        "name": "Accelerator",
-        "description": "Hardware accelerator interfaces and a gRPC execution service targeting multiple backends; backend availability and maturity vary.",
-        "path": "src/HFLabs/Hardware/Accelerator",
-        "status": "Active Development"
-      },
-      {
-        "name": "IPU SQL Query Acceleration (MVP)",
-        "description": "A PostgreSQL extension and a SQL Server CLR bridge offload aggregates (COUNT, SUM, AVG, MIN, MAX) and vector distance ops (cosine, dot, L2) to the IPU through a gRPC microservice.",
-        "path": "src/HFLabs/Products/QueryAccel",
-        "status": "MVP"
+        "name": "NeuralStateStream.Benchmarks",
+        "description": "Benchmarks neural state streaming operations and throughput performance directly on top of the shared Core foundation.",
+        "path": "src/HFLabs/Products/NeuralStateStream.Benchmarks",
+        "status": "Benchmarks",
+        "capabilities": "Streaming benchmarks · Performance measurement",
+        "integrations": "Core",
+        "productUrl": "/products/neural-state-stream"
       }
     ]
   },
   {
-    "id": "hardware",
-    "name": "Hardware & Native Substrates",
-    "icon": "⚡",
-    "badge": "Bare Metal & Interop",
-    "tagline": "Intel Level Zero GPU interop, diagnostics, Graphcore Poplar bindings, and header-to-binding generation.",
+    "id": "agentic-orchestration",
+    "stackNumber": "03",
+    "overlayIndex": 0,
+    "name": "Agentic Engineering & Workflows",
+    "icon": "03",
+    "badge": "SwarmDev · WorkflowCircuit",
+    "tagline": "Conversational planning, evidence-grounded engineering pipelines, and composable multi-stage desktop workflows.",
+    "color": "#818cf8",
+    "projects": [
+      {
+        "name": "SwarmDev",
+        "description": "Conversational planning, evidence grounding, and execution routing pipeline for software development requests with ControlRoom diagnostics.",
+        "path": "src/HFLabs/Products/SwarmDev",
+        "status": "Agent Pipeline",
+        "capabilities": "Intent analysis · Task planning · Evidence grounding · Execution routing",
+        "integrations": "SwarmDev.Engine · Director · Host · ControlRoom · CanvasBundles/SwarmDev · ML.Language",
+        "productUrl": "/products/swarmdev"
+      },
+      {
+        "name": "WorkflowCircuit",
+        "description": "Composes and executes multi-stage connected workflows through WorkflowCircuit.Core, a desktop interface, and reusable workflow templates.",
+        "path": "src/HFLabs/Products/WorkflowCircuit",
+        "status": "Orchestration",
+        "capabilities": "Workflow design · Stage execution · Template reuse",
+        "integrations": "WorkflowCircuit.Core · Desktop app · Workflow templates",
+        "productUrl": "/products/workflow-circuit"
+      }
+    ]
+  },
+  {
+    "id": "cluster-hardware-data",
+    "stackNumber": "04",
+    "overlayIndex": 2,
+    "name": "Cluster, Hardware & Data Services",
+    "icon": "04",
+    "badge": "Cluster · QueryAccel · Abigen",
+    "tagline": "Cluster administration and storage node operations, IPU-accelerated SQL bridges, and native C/C++ ABI binding generation.",
     "color": "#f43f5e",
     "projects": [
       {
-        "name": "LevelZero.NET (v2.0.0)",
-        "description": "High-performance zero-allocation managed .NET 10 bindings for Intel oneAPI Level Zero runtime with pre-compiled SPIR-V and .zebin kernel catalogs across 11 Intel GPU architectures.",
-        "path": "https://github.com/hf-laboratories/LevelZero.NET",
-        "status": "Production (v2.0.0)"
+        "name": "ClusterManagement",
+        "description": "Coordinates cluster administration, launch control, and node/storage operations across RDMA and accelerator hardware.",
+        "path": "src/HFLabs/Products/ClusterManagement",
+        "status": "Cluster Ops",
+        "capabilities": "Cluster administration · Control room · Storage node management",
+        "integrations": "StorageNodeAgent · LCApp · LaunchControl · HFLabs.Hardware.ClusterManagement*",
+        "productUrl": "/products/cluster-management"
       },
       {
-        "name": "l0check (v2.0.0)",
-        "description": "Fast standalone CLI diagnostic tool for inspecting Intel GPU architectures, driver capabilities, memory topologies, and validating compute kernel execution.",
-        "path": "https://github.com/hf-laboratories/l0check",
-        "status": "Production (v2.0.0)"
+        "name": "QueryAccel",
+        "description": "Bridges SQL Server and PostgreSQL queries to accelerator services via QueryAccelService, SqlIpuBridgeMicroservice, and PostgresIpuQueryAccel.",
+        "path": "src/HFLabs/Products/QueryAccel",
+        "status": "SQL Bridge",
+        "capabilities": "Query execution · SQL Server bridge · PostgreSQL integration",
+        "integrations": "SidecarGraphs · SqlIpuBridgeMicroservice · PostgresIpuQueryAccel",
+        "productUrl": "/products/queryaccel"
       },
       {
-        "name": "Poplar.NET (v1.0.0-preview)",
-        "description": "Preview .NET bindings and runtime components for Graphcore Poplar and IPU workloads.",
-        "path": "https://github.com/hf-laboratories/Poplar.NET",
-        "status": "Preview"
+        "name": "Abigen.Desktop",
+        "description": "Desktop UI for configuring and generating verified native C/C++ bindings on top of Abigen.Core and CodeGen.",
+        "path": "src/HFLabs/Products/Abigen.Desktop",
+        "status": "Native ABI",
+        "capabilities": "ABI configuration · Automated C/C++ binding generation",
+        "integrations": "Abigen.Core · CodeGen",
+        "productUrl": "/products/abigen"
+      }
+    ]
+  },
+  {
+    "id": "web-gateway-platform",
+    "stackNumber": "05",
+    "overlayIndex": 1,
+    "name": "Web & Gateway Platform",
+    "icon": "05",
+    "badge": "REST Gateway · WebUI · Manifests",
+    "tagline": "Client-facing REST/API routing across ML and swarm libraries, shared web UI components, and embedded plugin manifests.",
+    "color": "#a855f7",
+    "projects": [
+      {
+        "name": "WebGateway",
+        "description": "Client-facing REST/API gateway routing requests across swarm intelligence, hyperparameter optimization, SidecarGraphs, KGE, and ML.LLM.",
+        "path": "src/HFLabs/Products/WebGateway",
+        "status": "API Gateway",
+        "capabilities": "HTTP serving · Unified API routing",
+        "integrations": "HFLabs.SwarmIntelligence · HyperparameterOptimization · SidecarGraphs · KGE · ML.LLM",
+        "productUrl": "/products/web-gateway"
       },
       {
-        "name": "Poplar Explorer Fork",
-        "description": "Basic framework and interactive exploration workbench for rapid prototyping of Poplar programs on Graphcore IPUs.",
-        "path": "https://github.com/hf-laboratories/Poplar_Explorer-HF-Labs-Fork",
-        "status": "Production"
+        "name": "WebUI.Core",
+        "description": "Shared web UI component library enabling consistent web integration and reusable accelerator-connected components.",
+        "path": "src/HFLabs/Products/WebUI.Core",
+        "status": "UI Library",
+        "capabilities": "Web UI integration · Component reuse",
+        "integrations": "PoplarCppAPIWrapper",
+        "productUrl": "/products/webui-core"
       },
       {
-        "name": "Abigen (in development)",
-        "description": "libclang-driven generator that reads C/C++ headers, emits reviewed/verified C# bindings, and manages upstream release tracking with fail-closed validation.",
-        "path": "src/HFLabs/DevTools/CodeGen/Abigen.Core",
-        "status": "In Development"
+        "name": "Web Root",
+        "description": "Embeds frontend static resources and structured plugin manifests (featureStructures.json, plugins.manifest.json) for host services.",
+        "path": "src/HFLabs/Products/Web Root",
+        "status": "Static Host",
+        "capabilities": "Static content serving · Embedded resource & manifest access",
+        "integrations": "featureStructures.json · plugins.manifest.json",
+        "productUrl": "/products/web-root"
+      }
+    ]
+  },
+  {
+    "id": "developer-workspace-lifecycle",
+    "stackNumber": "06",
+    "overlayIndex": 2,
+    "name": "Developer Workspace & Lifecycle",
+    "icon": "06",
+    "badge": "Workspace · Launch · Packaging",
+    "tagline": "Desktop source management, application launch control, startup acceleration persistence, and component installation/update tooling.",
+    "color": "#f59e0b",
+    "projects": [
+      {
+        "name": "CodebaseManagement",
+        "description": "Desktop workspace for organizing and managing source repositories on top of the shared Canvas desktop framework.",
+        "path": "src/HFLabs/Products/CodebaseManagement",
+        "status": "Workspace",
+        "capabilities": "Repository management · Canvas desktop interaction",
+        "integrations": "CanvasCore · CanvasWinForms",
+        "productUrl": "/products/codebase-management"
+      },
+      {
+        "name": "LaunchControl",
+        "description": "Desktop interface for controlling and monitoring application launches via LCApp, shared with ClusterManagement.",
+        "path": "src/HFLabs/Products/LaunchControl",
+        "status": "Launch Ops",
+        "capabilities": "Launch management · Desktop control interface",
+        "integrations": "LCApp · ClusterManagement",
+        "productUrl": "/products/launch-control"
+      },
+      {
+        "name": "StartupAcceleration",
+        "description": "Desktop utility for configuring startup acceleration settings and managing persisted runtime state.",
+        "path": "src/HFLabs/Products/StartupAcceleration",
+        "status": "Optimization",
+        "capabilities": "Startup configuration · State persistence · Desktop interaction",
+        "integrations": "Core · Desktop · Persistence",
+        "productUrl": "/products/startup-acceleration"
+      },
+      {
+        "name": "Installer",
+        "description": "Component installation and local environment setup utility for deploying HFLabs desktop and runtime packages.",
+        "path": "src/HFLabs/Products/Installer",
+        "status": "Packaging",
+        "capabilities": "Installation · Component setup",
+        "integrations": "Shared deployment tooling",
+        "productUrl": "/products/installer"
+      },
+      {
+        "name": "Updater",
+        "description": "Update processing and application maintenance utility keeping installed HFLabs components current.",
+        "path": "src/HFLabs/Products/Updater",
+        "status": "Maintenance",
+        "capabilities": "Update processing · Application maintenance",
+        "integrations": "Shared lifecycle tooling",
+        "productUrl": "/products/updater"
       }
     ]
   }

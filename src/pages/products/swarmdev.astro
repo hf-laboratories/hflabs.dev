@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import ProductArchitectureStrip from '../../components/ProductArchitectureStrip.astro';
 
 const flow = [
   { name: 'Classify', color: '#38bdf8', desc: 'Classify the request and select a workflow family using the configured routing services.' },
@@ -90,6 +91,8 @@ const components = [
     <h2>Explore the surrounding ecosystem</h2><p>Read the component guide or explore the related GraphRAG and AutoMLApp projects.</p>
     <div class="cta-btns"><a href="/docs/swarmdev-pipeline" class="btn-primary" style="padding:12px 24px;">SwarmDev guide</a><a href="/products/ht-graphrag" class="btn-secondary" style="padding:12px 24px;">Hypertensor GraphRAG</a><a href="/products/automlapp" class="btn-secondary" style="padding:12px 24px;">AutoMLApp</a></div>
   </div></div></section>
+
+  <ProductArchitectureStrip nodeId="swarmdev" />
 </Layout>
 
 <style>

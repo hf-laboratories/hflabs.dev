@@ -1,0 +1,488 @@
+---
+// src/pages/products/[slug].astro
+import Layout from '../../layouts/Layout.astro';
+import ProductArchitectureStrip from '../../components/ProductArchitectureStrip.astro';
+import { ARCH_LAYERS, ARCH_NODES, STACK_GROUPS, type ArchNode } from '../../data/productArchitecture';
+
+export function getStaticPaths() {
+  // Generate static pages for all products whose productUrl maps to /products/<id>
+  const dynamicProducts = ARCH_NODES.filter(
+    n => n.kind === 'product' && n.productUrl === `/products/${n.id}`
+  );
+
+  return dynamicProducts.map(product => ({
+    params: { slug: product.id },
+    props: { product }
+  }));
+}
+
+interface Props {
+  product: ArchNode;
+}
+
+const { product } = Astro.props;
+const nodeMap = new Map<string, ArchNode>(ARCH_NODES.map(n => [n.id, n]));
+const stack = STACK_GROUPS.find(s => s.id === product.stackId);
+const layer = ARCH_LAYERS.find(l => l.id === product.layer);
+
+const siblingProducts: ArchNode[] = stack
+  ? stack.productIds
+      .filter(id => id !== product.id)
+      .map(id => nodeMap.get(id))
+      .filter((n): n is ArchNode => Boolean(n))
+  : [];
+
+const directDeps: ArchNode[] = product.dependsOn
+  .map(id => nodeMap.get(id))
+  .filter((n): n is ArchNode => Boolean(n));
+
+const directConsumers: ArchNode[] = ARCH_NODES.filter(n => n.dependsOn.includes(product.id));
+---
+
+<Layout
+  title={`${product.name} — HFLabs Product Architecture`}
+  description={product.role}
+>
+  <div class="dyn-product-page" style={`--prod-accent: ${product.color};`}>
+    <div class="container">
+      <!-- Breadcrumb -->
+      <nav class="prod-breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Overview</a>
+        <span aria-hidden="true">/</span>
+        <a href="/products">Products</a>
+        {stack && (
+          <>
+            <span aria-hidden="true">/</span>
+            <span>Stack {stack.number}: {stack.title}</span>
+          </>
+        )}
+        <span aria-hidden="true">/</span>
+        <span class="crumb-curr">{product.name}</span>
+      </nav>
+
+      <!-- Hero Header -->
+      <header class="prod-hero-shell">
+        <div class="prod-kicker">
+          {stack && <span>Stack {stack.number} · {stack.title}</span>}
+          {layer && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>Layer {layer.number}: {layer.title}</span>
+            </>
+          )}
+        </div>
+
+        <h1 class="prod-title">{product.name}</h1>
+        {product.path && <code class="prod-repo-path">{product.path}</code>}
+
+        <p class="prod-role-lead">{product.role}</p>
+
+        <div class="prod-hero-actions">
+          <a href="/products" class="btn-primary">
+            Inspect in Dependency Tree &rarr;
+          </a>
+          <a href="/#products" class="btn-secondary">
+            All 6 Functional Stacks
+          </a>
+        </div>
+      </header>
+
+      <!-- Structured Architecture & Capabilities Grid -->
+      <section class="prod-blueprint-grid" aria-label="Product Blueprint">
+        <!-- Internal Block Decomposition -->
+        <div class="blueprint-panel">
+          <div class="bp-head">
+            <span class="bp-num">01</span>
+            <h2>Internal Subsystems &amp; Modules</h2>
+          </div>
+
+          {product.submodules && product.submodules.length > 0 ? (
+            <div class="subblocks-matrix">
+              {product.submodules.map((sub, idx) => (
+                <div class="subblock-box">
+                  <span class="sb-idx">{String(idx + 1).padStart(2, '0')}</span>
+                  <span class="sb-name">{sub}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p class="bp-muted">Single-module monorepo unit under {product.path}.</p>
+          )}
+
+          <div class="bp-sub-section">
+            <h3>Monorepo Integrations</h3>
+            <p class="bp-integrations-line">{product.integrations.join(' · ')}</p>
+          </div>
+        </div>
+
+        <!-- Exposed Capabilities & Interface Summary -->
+        <div class="blueprint-panel">
+          <div class="bp-head">
+            <span class="bp-num">02</span>
+            <h2>Exposed Capabilities</h2>
+          </div>
+
+          <ul class="bp-cap-list">
+            {product.capabilities.map(cap => (
+              <li>
+                <span class="cap-dash" aria-hidden="true">&mdash;</span>
+                <span>{cap}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div class="bp-metrics-row">
+            <div class="bp-stat">
+              <span class="bp-stat-lbl">Downstream Deps</span>
+              <strong class="bp-stat-val">{directDeps.length}</strong>
+            </div>
+            <div class="bp-stat">
+              <span class="bp-stat-lbl">Upstream Consumers</span>
+              <strong class="bp-stat-val">{directConsumers.length}</strong>
+            </div>
+            <div class="bp-stat">
+              <span class="bp-stat-lbl">Architectural Layer</span>
+              <strong class="bp-stat-val">Layer {layer?.number || '01'}</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Reusable 4-Layer Dependency Flow Strip -->
+    <ProductArchitectureStrip nodeId={product.id} compact={true} />
+
+    <!-- Sibling Products in Same Stack -->
+    {stack && siblingProducts.length > 0 && (
+      <section class="siblings-section">
+        <div class="container">
+          <div class="siblings-head">
+            <h2>Other Products in Stack {stack.number}: {stack.title}</h2>
+            <a href="/products" class="siblings-all-link">View Full Monorepo Tree &rarr;</a>
+          </div>
+          <div class="siblings-grid">
+            {siblingProducts.map(sib => (
+              <a href={sib.productUrl || '/products'} class="sibling-card">
+                <div class="sib-name">{sib.name}</div>
+                <p class="sib-role">{sib.role}</p>
+                <span class="sib-link">Open Product Architecture &rarr;</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+  </div>
+</Layout>
+
+<style>
+  .dyn-product-page {
+    padding: 36px 0 80px;
+  }
+
+  .prod-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+  }
+
+  .prod-breadcrumb a {
+    color: var(--text-secondary);
+  }
+
+  .prod-breadcrumb a:hover {
+    color: var(--accent-blue);
+  }
+
+  .crumb-curr {
+    color: #f8fafc;
+    font-weight: 600;
+  }
+
+  .prod-hero-shell {
+    background: rgba(10, 15, 28, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-top: 2px solid var(--prod-accent);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    margin-bottom: 24px;
+    backdrop-filter: blur(10px) saturate(190%);
+    -webkit-backdrop-filter: blur(10px) saturate(190%);
+    box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.15), 0 12px 32px rgba(0, 0, 0, 0.35);
+  }
+
+  .prod-kicker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--prod-accent);
+    margin-bottom: 10px;
+  }
+
+  .prod-title {
+    font-size: clamp(2rem, 3.4vw, 2.85rem);
+    font-weight: 800;
+    color: #f8fafc;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    margin-bottom: 8px;
+    text-wrap: balance;
+  }
+
+  .prod-repo-path {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  .prod-role-lead {
+    font-size: 15px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    max-width: 780px;
+    margin-bottom: 22px;
+  }
+
+  .prod-hero-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .prod-blueprint-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 8px;
+  }
+
+  .blueprint-panel {
+    background: rgba(10, 15, 28, 0.38);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    backdrop-filter: blur(10px) saturate(180%);
+    -webkit-backdrop-filter: blur(10px) saturate(180%);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .bp-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .bp-num {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--prod-accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bp-head h2 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+
+  .subblocks-matrix {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px;
+  }
+
+  .subblock-box {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 10px 12px;
+    background: rgba(6, 10, 20, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+  }
+
+  .sb-idx {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--prod-accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sb-name {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: #f8fafc;
+    word-break: break-word;
+  }
+
+  .bp-muted {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .bp-sub-section {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .bp-sub-section h3 {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .bp-integrations-line {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: #e2e8f0;
+    line-height: 1.55;
+  }
+
+  .bp-cap-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .bp-cap-list li {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    line-height: 1.45;
+  }
+
+  .cap-dash {
+    color: var(--prod-accent);
+    font-family: var(--font-mono);
+  }
+
+  .bp-metrics-row {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .bp-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .bp-stat-lbl {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .bp-stat-val {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    color: #f8fafc;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .siblings-section {
+    padding-top: 12px;
+  }
+
+  .siblings-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .siblings-head h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+
+  .siblings-all-link {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent-blue);
+  }
+
+  .siblings-all-link:hover {
+    text-decoration: underline;
+  }
+
+  .siblings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+  }
+
+  .sibling-card {
+    background: rgba(10, 15, 28, 0.36);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius-md);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-decoration: none;
+    transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+  }
+
+  .sibling-card:hover {
+    border-color: var(--prod-accent);
+    background: rgba(18, 28, 52, 0.56);
+    transform: translateY(-2px);
+  }
+
+  .sib-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+
+  .sib-role {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    line-height: 1.45;
+  }
+
+  .sib-link {
+    margin-top: auto;
+    padding-top: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent-blue);
+  }
+
+  @media (max-width: 860px) {
+    .prod-blueprint-grid {
+      grid-template-columns: 1fr;
+    }
+    .prod-hero-shell {
+      padding: 22px;
+    }
+  }
+</style>

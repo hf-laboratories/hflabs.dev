@@ -1,0 +1,408 @@
+---
+// src/components/ProductArchitectureStrip.astro
+import { ARCH_LAYERS, ARCH_NODES, STACK_GROUPS, type ArchNode } from '../data/productArchitecture';
+
+interface Props {
+  nodeId: string;
+  compact?: boolean;
+}
+
+const { nodeId, compact = false } = Astro.props;
+
+const nodeMap = new Map<string, ArchNode>(ARCH_NODES.map(n => [n.id, n]));
+const node = nodeMap.get(nodeId);
+
+const downstreamNodes: ArchNode[] = node
+  ? node.dependsOn.map(id => nodeMap.get(id)).filter((n): n is ArchNode => Boolean(n))
+  : [];
+
+const upstreamNodes: ArchNode[] = node
+  ? ARCH_NODES.filter(n => n.dependsOn.includes(node.id))
+  : [];
+
+const stack = node?.stackId ? STACK_GROUPS.find(s => s.id === node.stackId) : undefined;
+const activeLayerIdx = node ? ARCH_LAYERS.findIndex(l => l.id === node.layer) : -1;
+---
+
+{node && (
+  <section class={`arch-strip-section ${compact ? 'is-compact' : ''}`} style={`--strip-accent: ${node.color};`}>
+    <div class="container">
+      <div class="arch-strip-shell">
+        <div class="strip-top-row">
+          <div>
+            <div class="strip-kicker">
+              <span>Monorepo Architecture</span>
+              {stack && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>Stack {stack.number}: {stack.title}</span>
+                </>
+              )}
+              {node.consumers && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>{node.consumers}</span>
+                </>
+              )}
+            </div>
+            <h2 class="strip-heading">Dependency Context &amp; System Block</h2>
+          </div>
+
+          <a href="/products" class="strip-tree-link">
+            Open Full Dependency Tree &rarr;
+          </a>
+        </div>
+
+        <!-- 4-Layer Architectural Position Strip -->
+        <div class="layer-track" aria-label="Architectural Layer Placement">
+          {ARCH_LAYERS.map((layer, idx) => (
+            <div class={`layer-track-step ${idx === activeLayerIdx ? 'is-active' : ''}`}>
+              <span class="lt-num">{layer.number}</span>
+              <span class="lt-name">{layer.title}</span>
+            </div>
+          ))}
+        </div>
+
+        <!-- 3-Column Dependency Flow Schematic: Upstream -> Current Block -> Downstream -->
+        <div class="dep-flow-grid">
+          <!-- Column 1: Upstream Consumers -->
+          <div class="dep-col">
+            <div class="dep-col-head">
+              <span class="dep-col-label">Consumed By (Upstream)</span>
+              <span class="dep-col-count">{upstreamNodes.length}</span>
+            </div>
+            {upstreamNodes.length > 0 ? (
+              <div class="dep-node-list">
+                {upstreamNodes.map(up => (
+                  up.productUrl ? (
+                    <a href={up.productUrl} class="dep-node-link is-up">
+                      <span class="dnl-name">{up.name}</span>
+                      <span class="dnl-meta">{up.stackLabel || 'Shared'} &rarr;</span>
+                    </a>
+                  ) : (
+                    <a href="/products" class="dep-node-link is-up">
+                      <span class="dnl-name">{up.name}</span>
+                      <span class="dnl-meta">{up.consumers || up.stackLabel || 'Library'}</span>
+                    </a>
+                  )
+                ))}
+              </div>
+            ) : (
+              <p class="dep-empty">Top-level surface entrypoint with no upstream monorepo consumers.</p>
+            )}
+          </div>
+
+          <!-- Column 2: Current Product / Foundation Block -->
+          <div class="dep-col dep-col-center">
+            <div class="dep-col-head">
+              <span class="dep-col-label">Active Module</span>
+              <span class="dep-col-count">{node.kind}</span>
+            </div>
+
+            <div class="center-block-title">{node.name}</div>
+            {node.path && <code class="center-block-path">{node.path}</code>}
+            <p class="center-block-role">{node.role}</p>
+
+            {node.submodules && node.submodules.length > 0 && (
+              <div class="center-subblocks">
+                <span class="center-sub-label">Internal Components</span>
+                <div class="center-sub-grid">
+                  {node.submodules.map(sub => (
+                    <span class="center-sub-cell">{sub}</span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div class="center-cap-line">
+              <span class="center-sub-label">Exposed Capabilities</span>
+              <p>{node.capabilities.join(' · ')}</p>
+            </div>
+          </div>
+
+          <!-- Column 3: Downstream Dependencies -->
+          <div class="dep-col">
+            <div class="dep-col-head">
+              <span class="dep-col-label">Depends On (Downstream)</span>
+              <span class="dep-col-count">{downstreamNodes.length}</span>
+            </div>
+            {downstreamNodes.length > 0 ? (
+              <div class="dep-node-list">
+                {downstreamNodes.map(down => (
+                  down.productUrl ? (
+                    <a href={down.productUrl} class="dep-node-link is-down">
+                      <span class="dnl-name">{down.name}</span>
+                      <span class="dnl-meta">{down.consumers || down.stackLabel || 'Foundation'} &rarr;</span>
+                    </a>
+                  ) : (
+                    <a href="/products" class="dep-node-link is-down">
+                      <span class="dnl-name">{down.name}</span>
+                      <span class="dnl-meta">{down.consumers || down.kind}</span>
+                    </a>
+                  )
+                ))}
+              </div>
+            ) : (
+              <p class="dep-empty">Base runtime foundation with no lower HFLabs dependencies.</p>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .arch-strip-section {
+    padding: 56px 0 64px;
+  }
+
+  .arch-strip-section.is-compact {
+    padding: 24px 0 48px;
+  }
+
+  .arch-strip-shell {
+    background: rgba(10, 15, 28, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-top: 2px solid var(--strip-accent, #38bdf8);
+    border-radius: var(--radius-lg, 14px);
+    padding: 24px;
+    backdrop-filter: blur(10px) saturate(190%);
+    -webkit-backdrop-filter: blur(10px) saturate(190%);
+    box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.15), 0 12px 32px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .strip-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .strip-kicker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--strip-accent, #38bdf8);
+    margin-bottom: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .strip-heading {
+    font-size: 20px;
+    font-weight: 800;
+    color: #f8fafc;
+    letter-spacing: -0.02em;
+  }
+
+  .strip-tree-link {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent-blue, #38bdf8);
+    white-space: nowrap;
+  }
+
+  .strip-tree-link:hover {
+    text-decoration: underline;
+  }
+
+  .layer-track {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .layer-track-step {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 8px 12px;
+    background: rgba(6, 10, 20, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    color: var(--text-muted, #64748b);
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  .layer-track-step.is-active {
+    background: rgba(56, 189, 248, 0.12);
+    border-color: var(--strip-accent, #38bdf8);
+    color: #f8fafc;
+  }
+
+  .lt-num {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--strip-accent, #38bdf8);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lt-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dep-flow-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .dep-col {
+    background: rgba(6, 10, 20, 0.58);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .dep-col-center {
+    border-color: color-mix(in srgb, var(--strip-accent, #38bdf8) 55%, rgba(255, 255, 255, 0.15));
+    background: rgba(14, 22, 42, 0.72);
+  }
+
+  .dep-col-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+  }
+
+  .dep-col-label {
+    color: var(--text-muted, #94a3b8);
+    font-weight: 700;
+  }
+
+  .dep-col-count {
+    color: #e2e8f0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dep-node-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .dep-node-link {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 9px 11px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    text-decoration: none;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+  }
+
+  .dep-node-link.is-up:hover {
+    border-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.08);
+    transform: translateY(-1px);
+  }
+
+  .dep-node-link.is-down:hover {
+    border-color: #38bdf8;
+    background: rgba(56, 189, 248, 0.1);
+    transform: translateY(-1px);
+  }
+
+  .dnl-name {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+
+  .dnl-meta {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted, #94a3b8);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dep-empty {
+    font-size: 12px;
+    color: var(--text-muted, #64748b);
+    line-height: 1.5;
+  }
+
+  .center-block-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: #f8fafc;
+  }
+
+  .center-block-path {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--strip-accent, #38bdf8);
+    word-break: break-all;
+  }
+
+  .center-block-role {
+    font-size: 12.5px;
+    color: var(--text-secondary, #cbd5e1);
+    line-height: 1.5;
+  }
+
+  .center-sub-label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--text-muted, #94a3b8);
+    margin-bottom: 6px;
+  }
+
+  .center-sub-grid {
+    display: flex;
+    flex-wrap: wrap;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+
+  .center-sub-cell {
+    flex: 1 1 auto;
+    padding: 5px 8px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: #e2e8f0;
+    background: rgba(255, 255, 255, 0.03);
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .center-cap-line p {
+    font-size: 11.5px;
+    color: var(--text-secondary, #cbd5e1);
+    line-height: 1.5;
+  }
+
+  @media (max-width: 980px) {
+    .layer-track {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .dep-flow-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

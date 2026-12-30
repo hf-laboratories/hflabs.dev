@@ -1,6 +1,7 @@
 ---
 // src/pages/products/ht-graphrag.astro
 import Layout from '../../layouts/Layout.astro';
+import ProductArchitectureStrip from '../../components/ProductArchitectureStrip.astro';
 
 const metrics = [
   { label: "Product surfaces", value: "3", detail: "Windows desktop, headless CLI and HTTP server" },
@@ -53,7 +54,7 @@ const features = [
       <div class="breadcrumb">
         <a href="/">Overview</a>
         <span class="sep">/</span>
-        <a href="/#divisions">Products</a>
+        <a href="/products">Products</a>
         <span class="sep">/</span>
         <span class="curr">Hypertensor GraphRAG</span>
       </div>
@@ -212,6 +213,8 @@ python -m mcp_graphrag.server --transport sse --port 8000</code></pre>
       </div>
     </div>
   </section>
+
+  <ProductArchitectureStrip nodeId="hypertensor-graphrag" />
 </Layout>
 
 <style>

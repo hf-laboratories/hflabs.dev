@@ -1,419 +1,1915 @@
 ---
 // src/pages/products/index.astro
 import Layout from '../../layouts/Layout.astro';
+import { ARCH_LAYERS, ARCH_NODES, STACK_GROUPS, type ArchNode } from '../../data/productArchitecture';
 
-const products = [
-  {
-    id: "levelzero-net",
-    name: "LevelZero.NET",
-    badge: "Flagship GPU Runtime",
-    badgeColor: "#f43f5e",
-    tagline: "Native Intel GPU acceleration and managed Level Zero runtime with pre-compiled SPIR-V kernels for .NET 10.",
-    status: "Released v2.0.0",
-    href: "/products/levelzero",
-    buttonText: "Explore LevelZero.NET Product Page →",
-    releaseHref: "https://github.com/hf-laboratories/LevelZero.NET/releases/tag/v2.0.0",
-    releaseText: "Release Assets (v2.0.0)",
-    features: [
-      "Single DLL: Managed API, native C shim, and a catalog of pre-compiled GPU kernel modules",
-      "Unified Shared Memory (USM) zero-copy buffer allocations with typed Span<T>",
-      "Precompiled modules for Iris Xe, Arc A-Series, Lunar Lake, Arrow Lake, Battlemage, and Ponte Vecchio",
-      "Powers local LLM inference, swarm optimizers, and spiking neural network kernels"
-    ]
-  },
-  {
-    id: "l0llm",
-    name: "l0llm",
-    badge: "Flagship LLM Server",
-    badgeColor: "#a855f7",
-    tagline: "Pure C# & Intel Level Zero native LLM runner and OpenAI-compatible REST server. 41.3 tok/s on Iris Xe with zero GC allocations.",
-    status: "Released v2.0.0",
-    href: "/products/l0llm",
-    buttonText: "Explore l0llm Showcase →",
-    releaseHref: "https://github.com/hf-laboratories/l0llm/releases/tag/v2.0.0",
-    releaseText: "Download (v2.0.0)",
-    features: [
-      "Zero Python, zero Conda, zero C++ framework dependencies — 100% managed C#",
-      "Native support for LLaMA 3, Qwen 2.5, DeepSeek, Mistral, and Phi architectures",
-      "Drop-in OpenAI REST API (/v1/chat/completions) with SSE streaming for Open-WebUI & LangChain",
-      "Zero-allocation decode loop achieving 41.3 tokens/sec on mobile 15W Intel Iris Xe"
-    ]
-  },
-  {
-    id: "l0check",
-    name: "l0check",
-    badge: "Diagnostics CLI",
-    badgeColor: "#059669",
-    tagline: "Fast, standalone command-line diagnostic tool for inspecting Intel GPU architectures and validating compute kernels.",
-    status: "Released v2.0.0",
-    href: "/products/l0check",
-    buttonText: "Explore l0check CLI →",
-    releaseHref: "https://github.com/hf-laboratories/l0check/releases/tag/v2.0.0",
-    releaseText: "Download (v2.0.0)",
-    features: [
-      "Query driver versions, API versions, device IDs, PCI bus, and execution unit configurations",
-      "Analyze memory subsystems, sub-device slices, and cache topology hierarchy",
-      "Comprehensive diagnostic smoke tests and compute kernel pipeline verification",
-      "Self-contained single-file executable with zero installation dependencies"
-    ]
-  },
-  {
-    id: "ml-agentic",
-    name: "ML.Agentic",
-    badge: "Agentic AI Engine",
-    badgeColor: "#38bdf8",
-    tagline: "Zero-dependency, in-memory building blocks for enterprise multi-agent systems and protocols on .NET 10.",
-    status: "Released v1.0.0",
-    href: "/products/ml-agentic",
-    buttonText: "Explore ML.Agentic Product Page →",
-    releaseHref: "https://github.com/hf-laboratories/ML.Agentic/releases/tag/v1.0.0",
-    releaseText: "Download NuGet (v1.0.0)",
-    features: [
-      "21 canonical agentic patterns (Blackboard, HumanInTheLoopGate, ResourceBudgetLedger, Guardrails)",
-      "Native protocol engine for Model Context Protocol (MCP), Agent2Agent (A2A), and JSON-RPC 2.0",
-      "Sub-millisecond execution with 0 external package references or heavy graph stores",
-      "Deterministic seeded testing and optional Level Zero GPU kernel offload"
-    ]
-  },
-  {
-    id: "poplar-net",
-    name: "Poplar.NET",
-    badge: "IPU Runtime Engine",
-    badgeColor: "#10b981",
-    tagline: "Enterprise .NET 10 runtime engine & resident graph orchestration SDK for Graphcore Colossus IPUs.",
-    status: "Released v1.0.0-preview",
-    href: "/products/poplar",
-    buttonText: "Explore Poplar.NET Product Page →",
-    releaseHref: "https://github.com/hf-laboratories/Poplar.NET/releases/tag/v1.0.0-preview",
-    releaseText: "Download Binaries (v1.0.0-preview)",
-    features: [
-      "Direct C# bindings and native C ABI shim for Graphcore Poplar & PopART SDK",
-      "Pre-compiled on-chip resident graphs for LLM attention, swarm velocity, and covariance math",
-      "Dynamic hardware telemetry, IPU fan governor, and zero-allocation FIFO streaming",
-      "Paired with Poplar Explorer fork and IPU SQL Query Acceleration"
-    ]
-  },
-  {
-    id: "interactive-pnn",
-    name: "Interactive PNN Decision Matrix",
-    badge: "Interactive Visualization",
-    badgeColor: "#f59e0b",
-    tagline: "Interactive browser diagram of a probabilistic neural network decision matrix in HTML5/CSS/JavaScript.",
-    status: "Live Web App",
-    href: "https://hf-laboratories.github.io/Interactive-Probabilistic-Neural-Network-Decision-Matrix/",
-    buttonText: "Launch Interactive App →",
-    releaseHref: "https://github.com/hf-laboratories/Interactive-Probabilistic-Neural-Network-Decision-Matrix",
-    releaseText: "GitHub Repo",
-    features: [
-      "Live interactive neural decision matrix visualization in pure JavaScript/HTML5",
-      "Dynamic parameter exploration and probabilistic decision boundary simulation",
-      "Zero-install browser app hosted on GitHub Pages",
-      "Full source code available on GitHub"
-    ]
-  },
-  {
-    id: "ht-graphrag",
-    name: "Hypertensor GraphRAG",
-    badge: "Vector & Graph Engine",
-    badgeColor: "#38bdf8",
-    tagline: "In-memory graph and vector retrieval, SIMD search, and agent integration under active development.",
-    status: "Active Development",
-    href: "/products/ht-graphrag",
-    buttonText: "View Product & Licensing Tiers →",
-    features: [
-      "Typed property graph with dense and lexical retrieval components",
-      "SIMD vector search and hardware acceleration interfaces",
-      "FastMCP agent bridge and desktop interface",
-      "Planned open-core and commercial licensing"
-    ]
-  },
-  {
-    id: "swarmdev",
-    name: "SwarmDev",
-    badge: "Deterministic Pipeline",
-    badgeColor: "#f59e0b",
-    tagline: "Coding and research orchestration with a turn engine, Host, Director, repository analysis, and scoped-change workflows.",
-    status: "Private Development",
-    href: "/products/swarmdev",
-    buttonText: "Explore SwarmDev Product Page →",
-    features: [
-      "Turn routing, graph context, action planning, worklist execution, and responses",
-      "Deterministic components with structured outcomes and traces",
-      "Optional graph cutout reasoning and coherent wavescan layers",
-      "Scoped changes, inquiry components, and configurable integrations"
-    ]
-  },
-  {
-    id: "ml-suite",
-    name: "HFLabs Machine Learning Suite",
-    badge: "Local ML & Agentic AI",
-    badgeColor: "#10b981",
-    tagline: "Optimization, inference and agent reasoning in one .NET library set, with no cloud service in the loop.",
-    status: "Active Development",
-    href: "/products/ml-suite",
-    buttonText: "Explore ML Suite Product Page →",
-    features: [
-      "5 HPO engines (Bayesian, Hyperband, BOHB, ASHA-BOHB, TuRBO) with JSON checkpointing",
-      "6 KGE models (TransE, RotatE, ComplEx, DistMult, ZPinch, Dual-Conj) & ontology extractors",
-      "Level Zero LLM runtime with graph-constrained beam decoding and flash attention",
-      "21 ML.Agentic dependency-free primitives & cognitive orchestration loops"
-    ]
-  },
-  {
-    id: "hyperswarm",
-    name: "HyperSwarm Optimization Suite",
-    badge: "Swarm Metaheuristics",
-    badgeColor: "#818cf8",
-    tagline: "Swarm optimization, from a single algorithm to a coordinated fleet. 35 optimizer modes with Intel Level Zero GPU kernels.",
-    status: "Active Development",
-    href: "/products/hyperswarm",
-    buttonText: "Explore HyperSwarm Product Page →",
-    features: [
-      "35 optimizers: 12 core swarm models, 14 hybrids, 9 advanced & multi-objective",
-      "Director ensembles with dynamic budget & authority assignment",
-      "10 GPU offload classes with compiled Level Zero SPIR-V / Zebin kernels",
-      "123+ registered features & ~2,500 tests across 191 test suites"
-    ]
-  },
-  {
-    id: "swarmbench",
-    name: "SwarmBench",
-    badge: "Benchmarking & HUD",
-    badgeColor: "#00e5ff",
-    tagline: "Measure how swarms really behave, and watch them work. 34 optimization algorithms tested against 110 benchmark functions with real-time HUD visualizer.",
-    status: "Active Development",
-    href: "/products/swarmbench",
-    buttonText: "Explore SwarmBench Product Page →",
-    features: [
-      "110 registered test functions across 9 problem families (unimodal to high-D)",
-      "SwarmBenchmarkRunner CLI covering streams, diagnostics & elimination tournaments",
-      "SwarmVisualizer.Host desktop HUD with 6-layer frame telemetry & 7 lifecycle stages",
-      "HyperCache config reuse & self-validating SwarmCharacterization LaTeX/JSON profiles"
-    ]
-  },
-  {
-    id: "automlapp",
-    name: "AutoMLApp (in development)",
-    badge: "Node-Graph Editor",
-    badgeColor: "#06b6d4",
-    tagline: "Design and run tabular ML workflows on a canvas, with additional domains under development.",
-    status: "In Development",
-    href: "/products/automlapp",
-    buttonText: "Explore AutoMLApp Product Page →",
-    features: [
-      "A bundle host and tabular workflow with a broader node catalog in development",
-      "Pipeline editing, validation, execution and run history for tabular workflows",
-      "F7 instant invariant validation (cycles, orphans, duplicate IDs, types)",
-      "Additional accelerator and AutoML integrations at varying stages of development"
-    ]
-  },
-  {
-    id: "abigen",
-    name: "Abigen (in development)",
-    badge: "C/C++ Binding Engine",
-    badgeColor: "#f43f5e",
-    tagline: "Point it at a C/C++ header, get reviewed, verified C# bindings — and keep them in sync as the native library moves.",
-    status: "In Development",
-    href: "/products/abigen",
-    buttonText: "Explore Abigen Product Page →",
-    features: [
-      "Narrow, fail-closed generator: binds top-level C functions, scalar fields & opaque handles",
-      "Full manifest tracking with resolved libclang SHA-256 fingerprint & Clang args",
-      "Release tracking for GitHub repos & build feeds with API word count diffs",
-      "Desktop dashboard with 5-stage verification (smoke test, deterministic rerun, schema)"
-    ]
-  },
-  {
-    id: "query-accel",
-    name: "QueryAccel (MVP)",
-    badge: "IPU SQL Engine",
-    badgeColor: "#eab308",
-    tagline: "Offload PostgreSQL & SQL Server analytical queries to Graphcore IPUs with gRPC bridge microservice.",
-    status: "MVP",
-    href: "/products/query-accel",
-    buttonText: "Explore QueryAccel Product Page →",
-    features: [
-      "PostgreSQL extension & SQL Server CLR bridge offloading aggregates and vector ops",
-      "Hardware-accelerated COUNT, SUM, AVG, MIN, MAX, Cosine, Dot, L2 distance",
-      "Integrated gRPC microservice connecting database engine to Poplar runtime",
-      "MVP integrating database bridges with a gRPC service"
-    ]
+const nodeMap = new Map<string, ArchNode>(ARCH_NODES.map(n => [n.id, n]));
+
+// Precompute direct consumers (reverse dependency edges) for SSR + client hydration
+const consumersByNode: Record<string, string[]> = {};
+for (const n of ARCH_NODES) consumersByNode[n.id] = [];
+for (const n of ARCH_NODES) {
+  for (const depId of n.dependsOn) {
+    if (consumersByNode[depId]) {
+      consumersByNode[depId].push(n.id);
+    }
   }
-];
+}
+
+const initialNode = nodeMap.get('hypertensor-graphrag') || ARCH_NODES[0];
+const clientGraphData = JSON.stringify({
+  nodes: ARCH_NODES,
+  layers: ARCH_LAYERS,
+  stacks: STACK_GROUPS,
+  consumersByNode
+});
 ---
 
-<Layout title="HFLabs Products • High-Assurance Systems & Runtimes" description="Explore HFLabs core product suite: In-Memory Hypertensor GraphRAG, HyperSwarm, LevelZero.NET, Poplar.NET, ML.Agentic, and Accelerator.">
-  <div class="container" style="padding:60px 0 80px;">
-    <div style="margin-bottom:32px;">
-      <a href="/" style="font-size:12px; font-family:var(--font-mono); color:var(--text-muted);">&larr; Back to HFLabs Overview</a>
-    </div>
-
-    <div class="section-header" style="text-align:center; max-width:800px; margin:0 auto 48px;">
-      <div class="badge" style="background:rgba(56,189,248,0.15); color:var(--accent-blue); border:1px solid rgba(56,189,248,0.3); margin-bottom:12px;">
-        Core Systems &amp; Products
-      </div>
-      <h1 style="font-size:36px; font-weight:800; margin-bottom:16px;">HFLabs Product Portfolio</h1>
-      <p style="font-size:15px; color:var(--text-secondary); line-height:1.6;">
-        Specialized low-latency engines and high-assurance compute substrates designed for autonomous agents, metaheuristic optimization, and direct hardware execution.
-      </p>
-    </div>
-
-    <div class="products-grid">
-      {products.map(p => (
-        <div class="product-card" style={`--prod-accent:${p.badgeColor};`}>
-          <div class="card-top">
-            <div class="badge-row">
-              <span class="prod-badge">{p.badge}</span>
-              <span class="status-badge">{p.status}</span>
-            </div>
-            <h2 class="prod-name">{p.name}</h2>
-            <p class="prod-tagline">{p.tagline}</p>
-          </div>
-
-          <div class="prod-features">
-            <h4>Key Capabilities</h4>
-            <ul>
-              {p.features.map(f => (
-                <li>
-                  <span class="check-mark">✓</span>
-                  <span>{f}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div class="card-footer" style="display:flex; flex-direction:column; gap:8px;">
-            <a href={p.href} class="btn-primary" style="width:100%; text-align:center; padding:10px 16px; font-size:13px;">
-              {p.buttonText || 'View Documentation & Guides →'}
-            </a>
-            {p.releaseHref && (
-              <a 
-                href={p.releaseHref} 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                class="btn-secondary" 
-                data-released="true"
-                style="width:100%; text-align:center; padding:8px 14px; font-size:12px; display:inline-flex; justify-content:center; align-items:center; gap:6px;"
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
-                </svg>
-                <span>{p.releaseText || 'GitHub Releases'}</span>
-              </a>
-            )}
-          </div>
+<Layout
+  title="HFLabs Products — Dependency Tree & Architecture Block Diagrams"
+  description="Interactive 4-layer dependency tree and stack block diagrams across 22 HFLabs products, domain libraries, and shared hardware foundations."
+>
+  <div class="products-arch-page">
+    <div class="container">
+      <!-- Breadcrumb & Header -->
+      <div class="arch-topbar">
+        <a href="/" class="back-link">&larr; Back to HFLabs Overview</a>
+        <div class="arch-kicker">
+          <span>22 Products</span>
+          <span aria-hidden="true">·</span>
+          <span>6 Functional Stacks</span>
+          <span aria-hidden="true">·</span>
+          <span>4 Architectural Layers</span>
         </div>
-      ))}
+      </div>
+
+      <header class="arch-header">
+        <div class="arch-header-copy">
+          <h1 class="arch-title">Product Architecture &amp; Dependency Tree</h1>
+          <p class="arch-lead">
+            Inspect how HFLabs desktop, web, and agent surfaces wire down through orchestration, domain libraries, and shared hardware foundations. Hover or click any block to trace its upstream consumers and downstream dependencies.
+          </p>
+        </div>
+
+        <!-- View Mode Segmented Switcher -->
+        <div class="view-switcher" role="tablist" aria-label="Architecture View Mode">
+          <button
+            type="button"
+            role="tab"
+            id="btnViewTree"
+            class="view-tab active"
+            data-view="tree"
+            aria-selected="true"
+          >
+            Dependency Tree
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="btnViewBlocks"
+            class="view-tab"
+            data-view="blocks"
+            aria-selected="false"
+          >
+            Stack Block Diagrams
+          </button>
+        </div>
+      </header>
+
+      <!-- Filter & Search Toolbar -->
+      <div class="arch-controls-bar">
+        <div class="stack-filter-group" role="group" aria-label="Filter by Functional Stack">
+          <button type="button" class="stack-filter-btn active" data-stack-filter="all">
+            All Stacks
+          </button>
+          {STACK_GROUPS.map(s => (
+            <button
+              type="button"
+              class="stack-filter-btn"
+              data-stack-filter={s.id}
+              style={`--sf-color: ${s.color};`}
+            >
+              <span class="sf-num">{s.number}</span>
+              <span class="sf-label">{s.title.split(',')[0].split('&')[0].trim()}</span>
+            </button>
+          ))}
+        </div>
+
+        <div class="search-controls">
+          <label for="archSearchInput" class="sr-only">Search products, libraries, or capabilities</label>
+          <input
+            id="archSearchInput"
+            type="search"
+            class="arch-search-input"
+            placeholder="Filter products, libraries, capabilities..."
+            autocomplete="off"
+          />
+          <button type="button" id="archResetBtn" class="arch-reset-btn" hidden>
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- ===================================================================
+           VIEW 1: INTERACTIVE 4-LAYER DEPENDENCY TREE + INSPECTOR
+           =================================================================== -->
+      <section id="view-dependency-tree" class="arch-view-section active-view">
+        <div class="tree-workspace">
+          <!-- Left: Layered Dependency Graph Canvas -->
+          <div class="tree-canvas-shell">
+            <div class="canvas-legend-bar">
+              <div class="legend-items">
+                <span class="legend-entry">
+                  <span class="legend-swatch swatch-down"></span>
+                  <span>Depends on (downstream)</span>
+                </span>
+                <span aria-hidden="true" class="legend-sep">·</span>
+                <span class="legend-entry">
+                  <span class="legend-swatch swatch-up"></span>
+                  <span>Consumed by (upstream)</span>
+                </span>
+              </div>
+              <div class="canvas-hint" id="treeSelectionStatus">
+                Hover to trace · Click any block to pin
+              </div>
+            </div>
+
+            <div class="tree-stage" id="treeStage">
+              <!-- Live SVG Bezier Dependency Wires -->
+              <svg id="depWiresSvg" class="dep-wires-svg" aria-hidden="true"></svg>
+
+              <!-- 4 Architectural Layers -->
+              <div class="layers-stack">
+                {ARCH_LAYERS.map(layer => {
+                  const layerNodes = ARCH_NODES.filter(n => n.layer === layer.id);
+                  return (
+                    <div class="arch-layer-band" data-layer-id={layer.id}>
+                      <div class="layer-band-meta">
+                        <div class="layer-band-heading">
+                          <span class="layer-num">{layer.number}</span>
+                          <h2 class="layer-title">{layer.title}</h2>
+                        </div>
+                        <span class="layer-count">{layerNodes.length} modules</span>
+                      </div>
+
+                      <div class="layer-nodes-grid">
+                        {layerNodes.map(node => (
+                          <button
+                            type="button"
+                            class={`arch-node-btn kind-${node.kind} ${node.id === initialNode.id ? 'is-selected' : ''}`}
+                            data-node-id={node.id}
+                            data-stack-id={node.stackId || 'shared'}
+                            style={`--node-accent: ${node.color};`}
+                          >
+                            <span class="node-btn-top">
+                              <span class="node-btn-name">{node.shortName || node.name}</span>
+                              {node.productUrl && (
+                                <span class="node-page-mark" title="Has dedicated product page">&nearr;</span>
+                              )}
+                            </span>
+                            <span class="node-btn-sub">
+                              {node.consumers
+                                ? node.consumers
+                                : node.stackLabel
+                                  ? node.stackLabel
+                                  : node.kind === 'foundation'
+                                    ? 'Hardware Foundation'
+                                    : 'Shared Library'}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Sticky Node Inspector -->
+          <aside class="inspector-panel" id="nodeInspector" aria-label="Selected Module Details">
+            <div class="inspector-header">
+              <div class="inspector-meta-line" id="inspMeta">
+                <span>Layer 01</span>
+                <span aria-hidden="true">·</span>
+                <span>{initialNode.stackLabel || 'Shared Foundation'}</span>
+              </div>
+              <button type="button" id="inspUnpinBtn" class="insp-unpin-btn" hidden>
+                Clear Pin
+              </button>
+            </div>
+
+            <h2 class="inspector-title" id="inspTitle">{initialNode.name}</h2>
+            {initialNode.path ? (
+              <code class="inspector-path" id="inspPath">{initialNode.path}</code>
+            ) : (
+              <code class="inspector-path" id="inspPath" hidden></code>
+            )}
+
+            <p class="inspector-role" id="inspRole">{initialNode.role}</p>
+
+            <div class="inspector-section" id="inspSubmodulesSection">
+              <h3 class="inspector-sec-title">Internal Modules &amp; Surfaces</h3>
+              <p class="inspector-inline-list" id="inspSubmodules">
+                {(initialNode.submodules || []).join(' · ')}
+              </p>
+            </div>
+
+            <div class="inspector-section">
+              <h3 class="inspector-sec-title">Exposed Capabilities</h3>
+              <ul class="inspector-cap-list" id="inspCapabilities">
+                {initialNode.capabilities.map(c => <li>{c}</li>)}
+              </ul>
+            </div>
+
+            <div class="inspector-section">
+              <h3 class="inspector-sec-title">Depends On <span class="sec-count" id="inspDepsCount">({initialNode.dependsOn.length})</span></h3>
+              <div class="inspector-rel-links" id="inspDepsList">
+                {initialNode.dependsOn.map(depId => {
+                  const dep = nodeMap.get(depId);
+                  return dep ? (
+                    <button type="button" class="rel-jump-btn rel-down" data-jump-node={dep.id}>
+                      {dep.name}
+                    </button>
+                  ) : null;
+                })}
+              </div>
+            </div>
+
+            <div class="inspector-section">
+              <h3 class="inspector-sec-title">Consumed By <span class="sec-count" id="inspConsumersCount">({(consumersByNode[initialNode.id] || []).length})</span></h3>
+              <div class="inspector-rel-links" id="inspConsumersList">
+                {(consumersByNode[initialNode.id] || []).length > 0 ? (
+                  (consumersByNode[initialNode.id] || []).map(cId => {
+                    const c = nodeMap.get(cId);
+                    return c ? (
+                      <button type="button" class="rel-jump-btn rel-up" data-jump-node={c.id}>
+                        {c.name}
+                      </button>
+                    ) : null;
+                  })
+                ) : (
+                  <span class="rel-empty">Top-level surface entrypoint</span>
+                )}
+              </div>
+            </div>
+
+            <div class="inspector-actions" id="inspActions">
+              {initialNode.productUrl && (
+                <a href={initialNode.productUrl} class="btn-primary insp-cta">
+                  Open Product Page &rarr;
+                </a>
+              )}
+              <button type="button" class="btn-secondary insp-block-jump" id="inspJumpBlocksBtn" data-target-stack={initialNode.stackId || 'all'}>
+                View Stack Block Diagram
+              </button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           VIEW 2: STACK BLOCK DIAGRAMS (6 STRUCTURED ARCHITECTURAL SCHEMATICS)
+           =================================================================== -->
+      <section id="view-block-diagrams" class="arch-view-section" hidden>
+        <div class="block-diagrams-list" id="blockDiagramsList">
+          {STACK_GROUPS.map(stack => {
+            const stackProducts = stack.productIds
+              .map(pid => nodeMap.get(pid))
+              .filter((n): n is ArchNode => Boolean(n));
+
+            // Collect unique downstream dependencies outside this stack
+            const externalDepIds = Array.from(
+              new Set(
+                stackProducts.flatMap(p => p.dependsOn).filter(depId => !stack.productIds.includes(depId))
+              )
+            );
+            const externalDeps = externalDepIds
+              .map(id => nodeMap.get(id))
+              .filter((n): n is ArchNode => Boolean(n));
+
+            return (
+              <article
+                class="stack-diagram-sheet"
+                data-stack-sheet={stack.id}
+                style={`--sheet-accent: ${stack.color};`}
+              >
+                <div class="sheet-header">
+                  <div class="sheet-title-group">
+                    <span class="sheet-num">{stack.number}</span>
+                    <div>
+                      <h2 class="sheet-title">{stack.title}</h2>
+                      <p class="sheet-subtitle">{stack.subtitle}</p>
+                    </div>
+                  </div>
+                  <div class="sheet-summary-meta">
+                    <span>{stackProducts.length} products</span>
+                    <span aria-hidden="true">·</span>
+                    <button
+                      type="button"
+                      class="sheet-trace-btn"
+                      data-trace-stack={stack.id}
+                    >
+                      Trace Stack in Dependency Tree &rarr;
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Product Architectural Blocks -->
+                <div class="product-blocks-grid">
+                  {stackProducts.map(prod => (
+                    <div
+                      class="product-block"
+                      data-block-search={`${prod.name} ${prod.role} ${prod.capabilities.join(' ')} ${prod.integrations.join(' ')} ${(prod.submodules || []).join(' ')}`.toLowerCase()}
+                    >
+                      <div class="block-head">
+                        <div>
+                          <h3 class="block-name">{prod.name}</h3>
+                          <span class="block-layer-tag">
+                            {prod.layer === 'surfaces' ? 'Surface' : 'Orchestration'}
+                            {prod.path ? ` · ${prod.path}` : ''}
+                          </span>
+                        </div>
+                      </div>
+
+                      <p class="block-role">{prod.role}</p>
+
+                      {prod.submodules && prod.submodules.length > 0 && (
+                        <div class="block-subcompartments">
+                          <span class="subcomp-label">Internal Blocks</span>
+                          <div class="subcomp-row">
+                            {prod.submodules.map(sub => (
+                              <span class="subcomp-cell">{sub}</span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      <div class="block-cap-row">
+                        <span class="subcomp-label">Capabilities</span>
+                        <p class="block-cap-text">{prod.capabilities.join(' · ')}</p>
+                      </div>
+
+                      <div class="block-deps-row">
+                        <span class="subcomp-label">Wires Into</span>
+                        <div class="block-dep-links">
+                          {prod.dependsOn.map(depId => {
+                            const dep = nodeMap.get(depId);
+                            return dep ? (
+                              <button
+                                type="button"
+                                class="block-dep-btn"
+                                data-open-in-tree={dep.id}
+                              >
+                                {dep.shortName || dep.name}
+                              </button>
+                            ) : null;
+                          })}
+                        </div>
+                      </div>
+
+                      <div class="block-footer">
+                        <button
+                          type="button"
+                          class="block-action-link"
+                          data-open-in-tree={prod.id}
+                        >
+                          Trace Dependencies
+                        </button>
+                        {prod.productUrl && (
+                          <a href={prod.productUrl} class="block-action-link primary-link">
+                            Product Page &rarr;
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <!-- Shared Downstream Bus for this Stack -->
+                <div class="sheet-bus-footer">
+                  <span class="bus-label">Underlying Libraries &amp; Foundations</span>
+                  <div class="bus-nodes">
+                    {externalDeps.map(dep => (
+                      <button
+                        type="button"
+                        class="bus-node-btn"
+                        data-open-in-tree={dep.id}
+                        style={`--bus-color: ${dep.color};`}
+                      >
+                        <span>{dep.name}</span>
+                        {dep.consumers && <span class="bus-consumers">{dep.consumers}</span>}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        <div id="blocksEmptyState" class="empty-state" hidden>
+          <p>No products or libraries matched your filter.</p>
+          <button type="button" class="btn-secondary" id="emptyResetBtn">Clear Search &amp; Filters</button>
+        </div>
+      </section>
     </div>
   </div>
 </Layout>
 
+<script id="hflabs-arch-data" type="application/json" set:html={clientGraphData}></script>
+
+<script>
+  interface ArchNode {
+    id: string;
+    name: string;
+    shortName?: string;
+    layer: 'surfaces' | 'orchestration' | 'libraries' | 'foundation';
+    kind: 'product' | 'library' | 'foundation';
+    stackId?: string;
+    stackLabel?: string;
+    color: string;
+    role: string;
+    path?: string;
+    consumers?: string;
+    submodules?: string[];
+    capabilities: string[];
+    integrations: string[];
+    dependsOn: string[];
+    productUrl?: string;
+    releaseUrl?: string;
+    releaseLabel?: string;
+  }
+
+  interface GraphPayload {
+    nodes: ArchNode[];
+    layers: Array<{ id: string; number: string; title: string; subtitle: string }>;
+    stacks: Array<{ id: string; number: string; title: string; productIds: string[] }>;
+    consumersByNode: Record<string, string[]>;
+  }
+
+  function initProductArchitecture() {
+    const dataEl = document.getElementById('hflabs-arch-data');
+    if (!dataEl || !dataEl.textContent) return;
+
+    const payload: GraphPayload = JSON.parse(dataEl.textContent);
+    const nodeMap = new Map<string, ArchNode>(payload.nodes.map(n => [n.id, n]));
+    const layerMap = new Map(payload.layers.map(l => [l.id, l]));
+
+    // DOM refs
+    const viewTree = document.getElementById('view-dependency-tree');
+    const viewBlocks = document.getElementById('view-block-diagrams');
+    const viewTabs = document.querySelectorAll<HTMLButtonElement>('.view-tab');
+    const stackFilterBtns = document.querySelectorAll<HTMLButtonElement>('.stack-filter-btn');
+    const searchInput = document.getElementById('archSearchInput') as HTMLInputElement | null;
+    const resetBtn = document.getElementById('archResetBtn') as HTMLButtonElement | null;
+    const emptyResetBtn = document.getElementById('emptyResetBtn') as HTMLButtonElement | null;
+    const blocksEmptyState = document.getElementById('blocksEmptyState');
+
+    const treeStage = document.getElementById('treeStage');
+    const wiresSvg = document.getElementById('depWiresSvg') as SVGSVGElement | null;
+    const nodeBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.arch-node-btn'));
+    const treeSelectionStatus = document.getElementById('treeSelectionStatus');
+
+    // Inspector refs
+    const inspMeta = document.getElementById('inspMeta');
+    const inspUnpinBtn = document.getElementById('inspUnpinBtn') as HTMLButtonElement | null;
+    const inspTitle = document.getElementById('inspTitle');
+    const inspPath = document.getElementById('inspPath');
+    const inspRole = document.getElementById('inspRole');
+    const inspSubmodulesSection = document.getElementById('inspSubmodulesSection');
+    const inspSubmodules = document.getElementById('inspSubmodules');
+    const inspCapabilities = document.getElementById('inspCapabilities');
+    const inspDepsCount = document.getElementById('inspDepsCount');
+    const inspDepsList = document.getElementById('inspDepsList');
+    const inspConsumersCount = document.getElementById('inspConsumersCount');
+    const inspConsumersList = document.getElementById('inspConsumersList');
+    const inspActions = document.getElementById('inspActions');
+
+    // State
+    let activeView: 'tree' | 'blocks' = 'tree';
+    let activeStack = 'all';
+    let searchQuery = '';
+    let pinnedNodeId: string | null = 'hypertensor-graphrag';
+    let hoveredNodeId: string | null = null;
+
+    // Graph traversal helpers
+    function collectDownstream(startId: string): Set<string> {
+      const visited = new Set<string>();
+      const queue = [...(nodeMap.get(startId)?.dependsOn || [])];
+      while (queue.length > 0) {
+        const curr = queue.shift()!;
+        if (visited.has(curr) || curr === startId) continue;
+        visited.add(curr);
+        const node = nodeMap.get(curr);
+        if (node) {
+          for (const d of node.dependsOn) {
+            if (!visited.has(d)) queue.push(d);
+          }
+        }
+      }
+      return visited;
+    }
+
+    function collectUpstream(startId: string): Set<string> {
+      const visited = new Set<string>();
+      const queue = [...(payload.consumersByNode[startId] || [])];
+      while (queue.length > 0) {
+        const curr = queue.shift()!;
+        if (visited.has(curr) || curr === startId) continue;
+        visited.add(curr);
+        const consumers = payload.consumersByNode[curr] || [];
+        for (const c of consumers) {
+          if (!visited.has(c)) queue.push(c);
+        }
+      }
+      return visited;
+    }
+
+    function getStackNodeSet(stackId: string): Set<string> {
+      const result = new Set<string>();
+      const stack = payload.stacks.find(s => s.id === stackId);
+      if (!stack) return result;
+      for (const pid of stack.productIds) {
+        result.add(pid);
+        for (const d of collectDownstream(pid)) result.add(d);
+      }
+      return result;
+    }
+
+    function nodeMatchesSearch(node: ArchNode, q: string): boolean {
+      if (!q) return true;
+      const hay = [
+        node.name,
+        node.shortName || '',
+        node.role,
+        node.stackLabel || '',
+        node.path || '',
+        ...(node.submodules || []),
+        ...node.capabilities,
+        ...node.integrations
+      ].join(' ').toLowerCase();
+      return hay.includes(q);
+    }
+
+    function renderInspector(nodeId: string) {
+      const node = nodeMap.get(nodeId);
+      if (!node) return;
+      const layer = layerMap.get(node.layer);
+
+      if (inspMeta) {
+        const secondLabel = node.stackLabel || (node.consumers ? node.consumers : node.kind === 'foundation' ? 'Hardware Foundation' : 'Shared Library');
+        inspMeta.innerHTML = `<span>Layer ${layer?.number || ''} · ${layer?.title.split(' ')[0] || ''}</span><span aria-hidden="true">·</span><span>${secondLabel}</span>`;
+      }
+      if (inspUnpinBtn) {
+        inspUnpinBtn.hidden = !pinnedNodeId;
+      }
+      if (inspTitle) inspTitle.textContent = node.name;
+      if (inspPath) {
+        if (node.path) {
+          inspPath.textContent = node.path;
+          inspPath.hidden = false;
+        } else {
+          inspPath.hidden = true;
+        }
+      }
+      if (inspRole) inspRole.textContent = node.role;
+
+      if (inspSubmodulesSection && inspSubmodules) {
+        if (node.submodules && node.submodules.length > 0) {
+          inspSubmodules.textContent = node.submodules.join(' · ');
+          inspSubmodulesSection.hidden = false;
+        } else {
+          inspSubmodulesSection.hidden = true;
+        }
+      }
+
+      if (inspCapabilities) {
+        inspCapabilities.innerHTML = node.capabilities.map(c => `<li>${c}</li>`).join('');
+      }
+
+      if (inspDepsCount) inspDepsCount.textContent = `(${node.dependsOn.length})`;
+      if (inspDepsList) {
+        if (node.dependsOn.length === 0) {
+          inspDepsList.innerHTML = `<span class="rel-empty">Base foundation module (no lower HFLabs dependencies)</span>`;
+        } else {
+          inspDepsList.innerHTML = node.dependsOn
+            .map(id => nodeMap.get(id))
+            .filter(Boolean)
+            .map(d => `<button type="button" class="rel-jump-btn rel-down" data-jump-node="${d!.id}">${d!.name}</button>`)
+            .join('');
+        }
+      }
+
+      const consumers = payload.consumersByNode[node.id] || [];
+      if (inspConsumersCount) inspConsumersCount.textContent = `(${consumers.length})`;
+      if (inspConsumersList) {
+        if (consumers.length === 0) {
+          inspConsumersList.innerHTML = `<span class="rel-empty">Top-level surface entrypoint</span>`;
+        } else {
+          inspConsumersList.innerHTML = consumers
+            .map(id => nodeMap.get(id))
+            .filter(Boolean)
+            .map(c => `<button type="button" class="rel-jump-btn rel-up" data-jump-node="${c!.id}">${c!.name}</button>`)
+            .join('');
+        }
+      }
+
+      if (inspActions) {
+        const parts: string[] = [];
+        if (node.productUrl) {
+          parts.push(`<a href="${node.productUrl}" class="btn-primary insp-cta">Open Product Page &rarr;</a>`);
+        }
+        if (node.releaseUrl) {
+          parts.push(`<a href="${node.releaseUrl}" target="_blank" rel="noopener noreferrer" class="btn-secondary insp-cta">${node.releaseLabel || 'GitHub Release'}</a>`);
+        }
+        const targetStack = node.stackId || 'all';
+        parts.push(`<button type="button" class="btn-secondary insp-block-jump" data-target-stack="${targetStack}">View Stack Block Diagram</button>`);
+        inspActions.innerHTML = parts.join('');
+      }
+
+      bindInspectorDynamicButtons();
+    }
+
+    function bindInspectorDynamicButtons() {
+      document.querySelectorAll<HTMLButtonElement>('[data-jump-node]').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.getAttribute('data-jump-node');
+          if (id) {
+            pinnedNodeId = id;
+            hoveredNodeId = null;
+            updateTreeState();
+          }
+        };
+      });
+
+      document.querySelectorAll<HTMLButtonElement>('.insp-block-jump').forEach(btn => {
+        btn.onclick = () => {
+          const st = btn.getAttribute('data-target-stack') || 'all';
+          activeStack = st;
+          syncFilterButtons();
+          setView('blocks');
+        };
+      });
+    }
+
+    function drawWires(
+      focusId: string | null,
+      downstream: Set<string>,
+      upstream: Set<string>,
+      activeFilterSet: Set<string> | null
+    ) {
+      if (!wiresSvg || !treeStage || activeView !== 'tree') return;
+
+      const stageRect = treeStage.getBoundingClientRect();
+      if (stageRect.width === 0 || stageRect.height === 0) return;
+
+      wiresSvg.setAttribute('viewBox', `0 0 ${stageRect.width} ${stageRect.height}`);
+      wiresSvg.setAttribute('width', `${stageRect.width}`);
+      wiresSvg.setAttribute('height', `${stageRect.height}`);
+
+      // Measure node anchor points
+      const anchors = new Map<string, { cx: number; top: number; bottom: number }>();
+      for (const btn of nodeBtns) {
+        const id = btn.getAttribute('data-node-id');
+        if (!id) continue;
+        const r = btn.getBoundingClientRect();
+        anchors.set(id, {
+          cx: r.left - stageRect.left + r.width / 2,
+          top: r.top - stageRect.top,
+          bottom: r.bottom - stageRect.top
+        });
+      }
+
+      const bgPaths: string[] = [];
+      const hiPaths: string[] = [];
+
+      for (const src of payload.nodes) {
+        const a1 = anchors.get(src.id);
+        if (!a1) continue;
+
+        for (const depId of src.dependsOn) {
+          const a2 = anchors.get(depId);
+          if (!a2) continue;
+
+          // Determine vertical direction
+          const goingDown = a2.top >= a1.bottom - 4;
+          const x1 = a1.cx;
+          const y1 = goingDown ? a1.bottom : a1.top;
+          const x2 = a2.cx;
+          const y2 = goingDown ? a2.top : a2.bottom;
+          const dy = Math.max(24, Math.abs(y2 - y1) * 0.48);
+          const cy1 = goingDown ? y1 + dy : y1 - dy;
+          const cy2 = goingDown ? y2 - dy : y2 + dy;
+          const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${x1.toFixed(1)} ${cy1.toFixed(1)}, ${x2.toFixed(1)} ${cy2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+
+          let wireClass = 'dep-wire';
+          let isHighlighted = false;
+
+          if (focusId) {
+            const isDownEdge =
+              (src.id === focusId && downstream.has(depId)) ||
+              (downstream.has(src.id) && downstream.has(depId));
+            const isUpEdge =
+              (depId === focusId && upstream.has(src.id)) ||
+              (upstream.has(src.id) && upstream.has(depId));
+
+            if (isDownEdge) {
+              wireClass = 'dep-wire wire-down';
+              isHighlighted = true;
+            } else if (isUpEdge) {
+              wireClass = 'dep-wire wire-up';
+              isHighlighted = true;
+            } else {
+              wireClass = 'dep-wire wire-dim';
+            }
+          } else if (activeFilterSet) {
+            if (activeFilterSet.has(src.id) && activeFilterSet.has(depId)) {
+              wireClass = 'dep-wire wire-down';
+              isHighlighted = true;
+            } else {
+              wireClass = 'dep-wire wire-dim';
+            }
+          }
+
+          const pathMarkup = `<path d="${d}" class="${wireClass}" />`;
+          if (isHighlighted) {
+            hiPaths.push(pathMarkup);
+          } else {
+            bgPaths.push(pathMarkup);
+          }
+        }
+      }
+
+      wiresSvg.innerHTML = bgPaths.join('') + hiPaths.join('');
+    }
+
+    function updateTreeState() {
+      const focusId = hoveredNodeId || pinnedNodeId;
+      const downstream = focusId ? collectDownstream(focusId) : new Set<string>();
+      const upstream = focusId ? collectUpstream(focusId) : new Set<string>();
+
+      let activeFilterSet: Set<string> | null = null;
+      if (activeStack !== 'all' || searchQuery) {
+        activeFilterSet = new Set<string>();
+        const stackSet = activeStack !== 'all' ? getStackNodeSet(activeStack) : null;
+        for (const node of payload.nodes) {
+          const passStack = !stackSet || stackSet.has(node.id);
+          const passSearch = !searchQuery || nodeMatchesSearch(node, searchQuery);
+          if (passStack && passSearch) {
+            activeFilterSet.add(node.id);
+          }
+        }
+      }
+
+      for (const btn of nodeBtns) {
+        const id = btn.getAttribute('data-node-id') || '';
+        btn.classList.remove('is-selected', 'is-downstream', 'is-upstream', 'is-dimmed');
+
+        if (focusId) {
+          if (id === focusId) {
+            btn.classList.add('is-selected');
+          } else if (downstream.has(id)) {
+            btn.classList.add('is-downstream');
+          } else if (upstream.has(id)) {
+            btn.classList.add('is-upstream');
+          } else {
+            btn.classList.add('is-dimmed');
+          }
+        } else if (activeFilterSet) {
+          if (!activeFilterSet.has(id)) {
+            btn.classList.add('is-dimmed');
+          }
+        }
+      }
+
+      if (focusId) {
+        renderInspector(focusId);
+        const focusNode = nodeMap.get(focusId);
+        if (treeSelectionStatus && focusNode) {
+          treeSelectionStatus.textContent = pinnedNodeId && !hoveredNodeId
+            ? `Pinned: ${focusNode.name} · ${downstream.size} downstream · ${upstream.size} upstream`
+            : `Tracing: ${focusNode.name} · ${downstream.size} downstream · ${upstream.size} upstream`;
+        }
+      } else if (treeSelectionStatus) {
+        treeSelectionStatus.textContent = 'Hover to trace · Click any block to pin';
+      }
+
+      if (resetBtn) {
+        resetBtn.hidden = activeStack === 'all' && !searchQuery && !pinnedNodeId;
+      }
+
+      drawWires(focusId, downstream, upstream, activeFilterSet);
+    }
+
+    function updateBlocksView() {
+      const sheets = Array.from(document.querySelectorAll<HTMLElement>('.stack-diagram-sheet'));
+      let visibleSheets = 0;
+
+      for (const sheet of sheets) {
+        const stackId = sheet.getAttribute('data-stack-sheet') || '';
+        const matchesStack = activeStack === 'all' || stackId === activeStack;
+        if (!matchesStack) {
+          sheet.hidden = true;
+          continue;
+        }
+
+        const blocks = Array.from(sheet.querySelectorAll<HTMLElement>('.product-block'));
+        let visibleBlocks = 0;
+        for (const block of blocks) {
+          const hay = block.getAttribute('data-block-search') || '';
+          const match = !searchQuery || hay.includes(searchQuery);
+          block.hidden = !match;
+          if (match) visibleBlocks++;
+        }
+
+        sheet.hidden = visibleBlocks === 0;
+        if (visibleBlocks > 0) visibleSheets++;
+      }
+
+      if (blocksEmptyState) {
+        blocksEmptyState.hidden = visibleSheets > 0;
+      }
+      if (resetBtn) {
+        resetBtn.hidden = activeStack === 'all' && !searchQuery && !pinnedNodeId;
+      }
+    }
+
+    function syncFilterButtons() {
+      stackFilterBtns.forEach(btn => {
+        const sf = btn.getAttribute('data-stack-filter');
+        btn.classList.toggle('active', sf === activeStack);
+      });
+    }
+
+    function setView(view: 'tree' | 'blocks') {
+      activeView = view;
+      viewTabs.forEach(tab => {
+        const isTarget = tab.getAttribute('data-view') === view;
+        tab.classList.toggle('active', isTarget);
+        tab.setAttribute('aria-selected', String(isTarget));
+      });
+
+      if (viewTree) viewTree.hidden = view !== 'tree';
+      if (viewBlocks) viewBlocks.hidden = view !== 'blocks';
+
+      if (view === 'tree') {
+        requestAnimationFrame(() => updateTreeState());
+      } else {
+        updateBlocksView();
+      }
+    }
+
+    // Event bindings
+    viewTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const v = tab.getAttribute('data-view') as 'tree' | 'blocks';
+        setView(v);
+      });
+    });
+
+    stackFilterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeStack = btn.getAttribute('data-stack-filter') || 'all';
+        syncFilterButtons();
+        if (activeStack !== 'all') {
+          pinnedNodeId = null;
+          hoveredNodeId = null;
+        }
+        updateTreeState();
+        updateBlocksView();
+      });
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener('input', () => {
+        searchQuery = searchInput.value.trim().toLowerCase();
+        if (searchQuery) {
+          pinnedNodeId = null;
+          hoveredNodeId = null;
+        }
+        updateTreeState();
+        updateBlocksView();
+      });
+    }
+
+    const doReset = () => {
+      activeStack = 'all';
+      searchQuery = '';
+      pinnedNodeId = 'hypertensor-graphrag';
+      hoveredNodeId = null;
+      if (searchInput) searchInput.value = '';
+      syncFilterButtons();
+      updateTreeState();
+      updateBlocksView();
+    };
+
+    if (resetBtn) resetBtn.addEventListener('click', doReset);
+    if (emptyResetBtn) emptyResetBtn.addEventListener('click', doReset);
+
+    if (inspUnpinBtn) {
+      inspUnpinBtn.addEventListener('click', () => {
+        pinnedNodeId = null;
+        hoveredNodeId = null;
+        updateTreeState();
+      });
+    }
+
+    nodeBtns.forEach(btn => {
+      const id = btn.getAttribute('data-node-id');
+      if (!id) return;
+
+      btn.addEventListener('mouseenter', () => {
+        hoveredNodeId = id;
+        updateTreeState();
+      });
+
+      btn.addEventListener('mouseleave', () => {
+        if (hoveredNodeId === id) {
+          hoveredNodeId = null;
+          updateTreeState();
+        }
+      });
+
+      btn.addEventListener('click', () => {
+        pinnedNodeId = pinnedNodeId === id ? null : id;
+        hoveredNodeId = null;
+        updateTreeState();
+      });
+    });
+
+    // Cross-view links from Block Diagrams back into Dependency Tree
+    document.querySelectorAll<HTMLButtonElement>('[data-open-in-tree]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-open-in-tree');
+        if (!targetId) return;
+        activeStack = 'all';
+        searchQuery = '';
+        if (searchInput) searchInput.value = '';
+        syncFilterButtons();
+        pinnedNodeId = targetId;
+        hoveredNodeId = null;
+        setView('tree');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-trace-stack]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const stackId = btn.getAttribute('data-trace-stack') || 'all';
+        activeStack = stackId;
+        pinnedNodeId = null;
+        hoveredNodeId = null;
+        syncFilterButtons();
+        setView('tree');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    // Redraw wires responsively
+    if (treeStage && typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => {
+        if (activeView === 'tree') updateTreeState();
+      });
+      ro.observe(treeStage);
+    }
+    window.addEventListener('resize', () => {
+      if (activeView === 'tree') updateTreeState();
+    });
+
+    // Initial render
+    bindInspectorDynamicButtons();
+    requestAnimationFrame(() => updateTreeState());
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initProductArchitecture);
+  } else {
+    initProductArchitecture();
+  }
+  document.addEventListener('astro:page-load', initProductArchitecture);
+</script>
+
 <style>
-  .products-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-    gap: 28px;
+  .products-arch-page {
+    padding: 36px 0 80px;
   }
 
-  .product-card {
-    background: rgba(13, 19, 36, 0.45);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-top: 3px solid var(--prod-accent);
-    border-radius: var(--radius-lg);
-    padding: 28px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    backdrop-filter: blur(16px) saturate(180%);
-    -webkit-backdrop-filter: blur(16px) saturate(180%);
-    box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.15), 0 8px 32px 0 rgba(0, 0, 0, 0.35);
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
   }
 
-  .product-card:hover {
-    background: rgba(22, 33, 62, 0.65);
-    border-color: rgba(255, 255, 255, 0.25);
-    box-shadow: inset 0 1px 2px 0 rgba(255, 255, 255, 0.25), 0 16px 40px 0 rgba(0, 0, 0, 0.45), 0 0 20px color-mix(in srgb, var(--prod-accent) 25%, transparent);
-    transform: translateY(-2px);
-  }
-
-  .badge-row {
+  .arch-topbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 12px;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
   }
 
-  .prod-badge {
-    font-size: 11px;
+  .back-link {
+    font-size: 12px;
     font-family: var(--font-mono);
-    color: var(--prod-accent);
-    background: rgba(255, 255, 255, 0.05);
-    padding: 3px 8px;
-    border-radius: 4px;
-    font-weight: 700;
+    color: var(--text-muted);
+    transition: color 0.15s ease;
   }
 
-  .status-badge {
-    font-size: 10px;
-    color: var(--accent-emerald);
-    background: rgba(52, 211, 153, 0.1);
-    padding: 2px 6px;
-    border-radius: 4px;
+  .back-link:hover {
+    color: var(--accent-blue);
   }
 
-  .prod-name {
-    font-size: 20px;
+  .arch-kicker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--accent-blue);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .arch-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .arch-header-copy {
+    max-width: 760px;
+  }
+
+  .arch-title {
+    font-size: clamp(1.85rem, 3vw, 2.5rem);
     font-weight: 800;
-    color: var(--text-primary);
+    letter-spacing: -0.025em;
+    color: #f8fafc;
+    line-height: 1.15;
     margin-bottom: 8px;
-    line-height: 1.3;
+    text-wrap: balance;
   }
 
-  .prod-tagline {
-    font-size: 13px;
+  .arch-lead {
+    font-size: 14px;
     color: var(--text-secondary);
     line-height: 1.55;
   }
 
-  .prod-features {
-    background: rgba(8, 12, 24, 0.55);
-    border-radius: var(--radius-sm);
-    padding: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+  /* Segmented View Switcher */
+  .view-switcher {
+    display: inline-flex;
+    padding: 4px;
+    gap: 4px;
+    background: rgba(10, 15, 28, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: var(--radius-md);
     backdrop-filter: blur(8px);
-    box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.06);
+    flex-shrink: 0;
   }
 
-  .prod-features h4 {
-    font-size: 10px;
-    text-transform: uppercase;
-    font-family: var(--font-mono);
-    color: var(--text-muted);
-    margin-bottom: 8px;
+  .view-tab {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: calc(var(--radius-md) - 4px);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease;
   }
 
-  .prod-features ul {
-    list-style: none;
+  .view-tab:hover {
+    color: #fff;
+  }
+
+  .view-tab.active {
+    background: rgba(56, 189, 248, 0.18);
+    color: #ffffff;
+    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45);
+  }
+
+  /* Controls Bar */
+  .arch-controls-bar {
     display: flex;
-    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    margin-bottom: 20px;
+    background: rgba(12, 18, 34, 0.32);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius-md);
+    backdrop-filter: blur(10px) saturate(180%);
+    -webkit-backdrop-filter: blur(10px) saturate(180%);
+  }
+
+  .stack-filter-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .stack-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    color: var(--text-secondary);
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+
+  .stack-filter-btn:hover {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.24);
+  }
+
+  .stack-filter-btn.active {
+    color: #fff;
+    background: rgba(56, 189, 248, 0.16);
+    border-color: var(--sf-color, var(--accent-blue));
+  }
+
+  .sf-num {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--sf-color, var(--accent-blue));
+    font-variant-numeric: tabular-nums;
+  }
+
+  .search-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .arch-search-input {
+    width: 240px;
+    padding: 7px 12px;
+    background: rgba(6, 10, 20, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px;
+    color: #f8fafc;
+    font-size: 12px;
+    font-family: var(--font-sans);
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+
+  .arch-search-input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .arch-search-input:focus {
+    border-color: var(--accent-blue);
+  }
+
+  .arch-reset-btn {
+    padding: 6px 10px;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 6px;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .arch-reset-btn:hover {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+
+  /* =========================================================================
+     VIEW 1: DEPENDENCY TREE WORKSPACE
+     ========================================================================= */
+  .tree-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .tree-canvas-shell {
+    background: rgba(10, 15, 28, 0.34);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px 22px;
+    backdrop-filter: blur(10px) saturate(190%);
+    -webkit-backdrop-filter: blur(10px) saturate(190%);
+    box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.15), 0 12px 36px rgba(0, 0, 0, 0.35);
+  }
+
+  .canvas-legend-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .legend-items {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .legend-entry {
+    display: inline-flex;
+    align-items: center;
     gap: 6px;
   }
 
-  .prod-features li {
+  .legend-swatch {
+    width: 14px;
+    height: 2px;
+    display: inline-block;
+  }
+
+  .swatch-down {
+    background: #38bdf8;
+  }
+
+  .swatch-up {
+    background: #f59e0b;
+  }
+
+  .canvas-hint {
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tree-stage {
+    position: relative;
+  }
+
+  .dep-wires-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    overflow: visible;
+  }
+
+  :global(.dep-wire) {
+    fill: none;
+    stroke: rgba(148, 163, 184, 0.16);
+    stroke-width: 1.15;
+    transition: stroke 0.2s ease, stroke-opacity 0.2s ease, stroke-width 0.2s ease;
+  }
+
+  :global(.dep-wire.wire-dim) {
+    stroke: rgba(148, 163, 184, 0.04);
+    stroke-width: 1;
+  }
+
+  :global(.dep-wire.wire-down) {
+    stroke: #38bdf8;
+    stroke-opacity: 0.85;
+    stroke-width: 1.9;
+  }
+
+  :global(.dep-wire.wire-up) {
+    stroke: #f59e0b;
+    stroke-opacity: 0.85;
+    stroke-width: 1.9;
+  }
+
+  .layers-stack {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 34px;
+  }
+
+  .arch-layer-band {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .layer-band-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .layer-band-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .layer-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent-blue);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .layer-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #e2e8f0;
+    letter-spacing: -0.01em;
+  }
+
+  .layer-count {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .layer-nodes-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .arch-node-btn {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 9px 12px;
+    min-width: 132px;
+    flex: 1 1 142px;
+    max-width: 215px;
+    background: rgba(8, 13, 25, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-top: 2px solid var(--node-accent);
+    border-radius: 7px;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+                opacity 0.18s ease,
+                border-color 0.16s ease,
+                background 0.16s ease,
+                box-shadow 0.16s ease;
+  }
+
+  .arch-node-btn:hover {
+    transform: translateY(-1px);
+    background: rgba(18, 28, 52, 0.94);
+    border-color: rgba(255, 255, 255, 0.32);
+  }
+
+  .arch-node-btn.is-selected {
+    background: rgba(22, 36, 66, 0.96);
+    border-color: var(--node-accent);
+    box-shadow: 0 0 0 1px var(--node-accent), 0 8px 24px rgba(0, 0, 0, 0.45);
+    transform: translateY(-1px);
+  }
+
+  .arch-node-btn.is-downstream {
+    border-color: rgba(56, 189, 248, 0.65);
+    background: rgba(14, 30, 56, 0.92);
+  }
+
+  .arch-node-btn.is-upstream {
+    border-color: rgba(245, 158, 11, 0.65);
+    background: rgba(34, 24, 14, 0.88);
+  }
+
+  .arch-node-btn.is-dimmed {
+    opacity: 0.26;
+  }
+
+  .node-btn-top {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .node-btn-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: #f8fafc;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .node-page-mark {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent-blue);
+    flex-shrink: 0;
+  }
+
+  .node-btn-sub {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  /* Inspector Panel */
+  .inspector-panel {
+    position: sticky;
+    top: 84px;
+    background: rgba(10, 15, 28, 0.48);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    backdrop-filter: blur(12px) saturate(190%);
+    -webkit-backdrop-filter: blur(12px) saturate(190%);
+    box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.15), 0 12px 32px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .inspector-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .inspector-meta-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--accent-blue);
+  }
+
+  .insp-unpin-btn {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .insp-unpin-btn:hover {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+
+  .inspector-title {
+    font-size: 19px;
+    font-weight: 800;
+    color: #f8fafc;
+    line-height: 1.25;
+  }
+
+  .inspector-path {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-muted);
+    word-break: break-all;
+  }
+
+  .inspector-role {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .inspector-section {
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .inspector-sec-title {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 0.02em;
+  }
+
+  .sec-count {
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+  }
+
+  .inspector-inline-list {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #e2e8f0;
+    line-height: 1.5;
+  }
+
+  .inspector-cap-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
     font-size: 12px;
     color: var(--text-secondary);
+  }
+
+  .inspector-cap-list li::before {
+    content: "– ";
+    color: var(--accent-blue);
+    font-family: var(--font-mono);
+  }
+
+  .inspector-rel-links {
     display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  :global(.rel-jump-btn) {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 5px;
+    padding: 4px 8px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: #e2e8f0;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+
+  :global(.rel-jump-btn.rel-down:hover) {
+    border-color: #38bdf8;
+    color: #ffffff;
+    background: rgba(56, 189, 248, 0.14);
+  }
+
+  :global(.rel-jump-btn.rel-up:hover) {
+    border-color: #f59e0b;
+    color: #ffffff;
+    background: rgba(245, 158, 11, 0.14);
+  }
+
+  :global(.rel-empty) {
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .inspector-actions {
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
     gap: 8px;
-    align-items: center;
   }
 
-  .check-mark {
-    color: var(--prod-accent);
+  :global(.insp-cta),
+  :global(.insp-block-jump) {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+    font-size: 12px;
+    padding: 9px 14px;
+  }
+
+  /* =========================================================================
+     VIEW 2: STACK BLOCK DIAGRAMS
+     ========================================================================= */
+  .block-diagrams-list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .stack-diagram-sheet {
+    background: rgba(10, 15, 28, 0.36);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-top: 2px solid var(--sheet-accent);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    backdrop-filter: blur(10px) saturate(190%);
+    -webkit-backdrop-filter: blur(10px) saturate(190%);
+    box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.15), 0 12px 32px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .sheet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .sheet-title-group {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .sheet-num {
+    font-family: var(--font-mono);
+    font-size: 13px;
     font-weight: 700;
+    color: var(--sheet-accent);
+    font-variant-numeric: tabular-nums;
+    padding-top: 3px;
   }
 
-  .card-footer {
+  .sheet-title {
+    font-size: 19px;
+    font-weight: 800;
+    color: #f8fafc;
+    margin-bottom: 4px;
+  }
+
+  .sheet-subtitle {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .sheet-summary-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sheet-trace-btn {
+    background: transparent;
+    border: none;
+    color: var(--accent-blue);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .sheet-trace-btn:hover {
+    text-decoration: underline;
+  }
+
+  .product-blocks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 14px;
+  }
+
+  .product-block {
+    background: rgba(6, 10, 20, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .block-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .block-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: #f8fafc;
+    margin-bottom: 2px;
+  }
+
+  .block-layer-tag {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    word-break: break-all;
+  }
+
+  .block-role {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    line-height: 1.48;
+  }
+
+  .subcomp-label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+    letter-spacing: 0.03em;
+  }
+
+  .subcomp-row {
+    display: flex;
+    flex-wrap: wrap;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+
+  .subcomp-cell {
+    flex: 1 1 auto;
+    padding: 5px 8px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: #e2e8f0;
+    background: rgba(255, 255, 255, 0.03);
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .block-cap-text {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    line-height: 1.45;
+  }
+
+  .block-dep-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .block-dep-btn {
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.24);
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: #bae6fd;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .block-dep-btn:hover {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: #38bdf8;
+    color: #fff;
+  }
+
+  .block-footer {
     margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .block-action-link {
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+
+  .block-action-link:hover {
+    color: #fff;
+    text-decoration: underline;
+  }
+
+  .block-action-link.primary-link {
+    color: var(--accent-blue);
+  }
+
+  .sheet-bus-footer {
+    padding-top: 14px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.14);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .bus-label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .bus-nodes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .bus-node-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px;
+    background: rgba(8, 13, 25, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-top: 2px solid var(--bus-color, var(--accent-blue));
+    border-radius: 5px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: #e2e8f0;
+    cursor: pointer;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+
+  .bus-node-btn:hover {
+    border-color: var(--bus-color, var(--accent-blue));
+    transform: translateY(-1px);
+  }
+
+  .bus-consumers {
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    background: rgba(10, 15, 28, 0.36);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius-lg);
+    color: var(--text-secondary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  @media (max-width: 1120px) {
+    .tree-workspace {
+      grid-template-columns: 1fr;
+    }
+    .inspector-panel {
+      position: static;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .arch-search-input {
+      width: 100%;
+    }
+    .search-controls {
+      width: 100%;
+    }
+    .arch-node-btn {
+      max-width: none;
+    }
   }
 </style>

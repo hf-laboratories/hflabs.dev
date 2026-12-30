@@ -2,6 +2,7 @@
 // src/pages/products/levelzero.astro
 import Layout from '../../layouts/Layout.astro';
 import KernelAtlas from '../../components/KernelAtlas.astro';
+import ProductArchitectureStrip from '../../components/ProductArchitectureStrip.astro';
 
 const metrics = [
   { label: "Deployment Footprint", value: "One Single DLL", detail: "Managed API, native shim & embedded pre-built kernels in one assembly" },
@@ -34,7 +35,7 @@ const hardwareTargets = [
       <div class="breadcrumb">
         <a href="/">Overview</a>
         <span class="sep">/</span>
-        <a href="/#products">Products</a>
+        <a href="/products">Products</a>
         <span class="sep">/</span>
         <span class="curr">LevelZero.NET &amp; Kernel Catalog</span>
       </div>
@@ -422,6 +423,8 @@ const hardwareTargets = [
       </div>
     </div>
   </section>
+
+  <ProductArchitectureStrip nodeId="found-levelzero" />
 </Layout>
 
 <style>

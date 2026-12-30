@@ -1,6 +1,7 @@
 ---
 // src/pages/products/poplar.astro
 import Layout from '../../layouts/Layout.astro';
+import ProductArchitectureStrip from '../../components/ProductArchitectureStrip.astro';
 
 const metrics = [
   { label: "Hardware Target", value: "Graphcore Colossus IPU", detail: "MK2 GC200 with 1,472 parallel processing tiles & 900MB high-speed In-Processor SRAM" },
@@ -365,6 +366,8 @@ graph.<span class="token-method">CreateHostRead</span>(<span class="token-string
       </div>
     </div>
   </section>
+
+  <ProductArchitectureStrip nodeId="found-poplar" />
 </Layout>
 
 <style>
